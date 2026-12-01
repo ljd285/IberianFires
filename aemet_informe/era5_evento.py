@@ -87,7 +87,9 @@ def descargar(fecha: str, carpeta: Path, horas, area, previos: int, forzar: bool
 
     carpeta.mkdir(parents=True, exist_ok=True)
     dias = _dias(fecha, previos)
-    cliente = cdsapi.Client()
+    # timeout/reintentos acotados: el valor por defecto (500 reintentos) puede colgar horas
+    def cliente():
+        return cdsapi.Client(timeout=60, retry_max=10, sleep_max=60)
 
     trabajos = []
     if foehn:  # dominio propio (banda estrecha), independiente de --area
@@ -113,43 +115,30 @@ def _trabajos_sinoptico(base: dict) -> list:
     ]
 
 
+def _descargar_uno(cliente, nombre, dataset, peticion, carpeta: Path, forzar: bool):
+    destino = carpeta / nombre
+    if destino.exists() and not forzar:
+        print(f"[era5] ya existe {destino} (usa --forzar para rehacer)")
+        return
+    print(f"[era5] pidiendo {dataset} -> {destino}", flush=True)
+    parcial = destino.with_name(destino.name + ".part")  # nunca queda un destino a medias
+    cliente().retrieve(dataset, peticion, str(parcial))
+    parcial.replace(destino)
+    _descomprimir_si_zip(destino)
+    print(f"[era5] ok {destino}", flush=True)
+
+
 def _ejecutar(cliente, trabajos, carpeta: Path, forzar: bool):
-    for nombre, dataset, peticion in trabajos:
-        destino = carpeta / nombre
-        if destino.exists() and not forzar:
-            print(f"[era5] ya existe {destino} (usa --forzar para rehacer)")
-            continue
-        print(f"[era5] descargando {dataset} -> {destino}")
-        cliente.retrieve(dataset, peticion, str(destino))
-        _descomprimir_si_zip(destino)
+    """Lanza todas las peticiones a la vez (la cola del CDS es lo lento).
+    Las que terminan se conservan aunque otra falle; al final se informa de los fallos."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=max(1, len(trabajos))) as ex:
+        futuros = {ex.submit(_descargar_uno, cliente, *t, carpeta, forzar): t[0] for t in trabajos}
+    fallos = []
+    for f, nombre in futuros.items():
+        if f.exception():
+            fallos.append(f"{nombre}: {f.exception()}")
+    if fallos:
+        raise SystemExit("[era5] fallaron: " + "; ".join(fallos))
     print(f"[era5] listo: {carpeta}")
-
-
-def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description=__doc__,
-                                formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--fecha", required=True, help="AAAA-MM-DD")
-    p.add_argument("--sinoptico", action="store_true",
-                   help="descarga niveles 500/850 hPa y presión a nivel del mar")
-    p.add_argument("--foehn", action="store_true",
-                   help="descarga la banda para el corte vertical Atlántico→Mediterráneo")
-    p.add_argument("--horas", help="horas UTC separadas por comas (def. 0,6,12,18)")
-    p.add_argument("--dias-previos", type=int, default=0,
-                   help="días anteriores a incluir (def. 0)")
-    p.add_argument("--area", type=float, nargs=4, metavar=("N", "W", "S", "E"),
-                   default=config.AREA_SINOPTICA)
-    p.add_argument("--dir", help="carpeta del evento (def. eventos/<fecha>)")
-    p.add_argument("--forzar", action="store_true", help="redescargar aunque exista")
-    a = p.parse_args(argv)
-
-    date.fromisoformat(a.fecha)  # valida el formato
-    if not (a.sinoptico or a.foehn):
-        p.error("indica --sinoptico y/o --foehn")
-    descargar(a.fecha, config.carpeta_evento(a.fecha, a.dir),
-              config.parse_horas(a.horas), a.area, a.dias_previos, a.forzar,
-              a.sinoptico, a.foehn)
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

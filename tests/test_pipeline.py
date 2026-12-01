@@ -19,3 +19,21 @@ def test_pipeline(tmp_path: Path):
 
 def test_humedad_relativa():
     assert abs(corte_foehn.humedad_relativa(293.15, 293.15) - 100) < 1e-6
+
+
+def test_descarga_paralela_conserva_lo_descargado(tmp_path: Path):
+    import pytest
+
+    from aemet_informe import era5_evento
+
+    class Falso:
+        def retrieve(self, dataset, peticion, destino):
+            if "single" in dataset:
+                raise RuntimeError("cola caída")
+            Path(destino).write_bytes(b"x")
+
+    trabajos = [("a.nc", "reanalysis-era5-pressure-levels", {}),
+                ("b.nc", "reanalysis-era5-single-levels", {})]
+    with pytest.raises(SystemExit):
+        era5_evento._ejecutar(Falso, trabajos, tmp_path, False)
+    assert (tmp_path / "a.nc").exists() and not (tmp_path / "b.nc").exists()

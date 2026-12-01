@@ -1,0 +1,8 @@
+numpy
+pandas
+xarray
+netCDF4
+matplotlib
+cdsapi
+# opcional: costas y fronteras en los mapas
+# cartopy

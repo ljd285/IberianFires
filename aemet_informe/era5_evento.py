@@ -3,6 +3,9 @@
 Uso:
     python -m aemet_informe.era5_evento --fecha 2026-07-25 --sinoptico
 
+Con --foehn deja además era5_foehn_niveles.nc y era5_foehn_superficie.nc
+(banda ±1° de latitud, 12°W–3°E) para el corte vertical (corte_foehn.py).
+
 Con --sinoptico deja en eventos/<fecha>/ dos NetCDF:
     era5_sinoptico_niveles.nc     z, t, u, v en 500 y 850 hPa
     era5_sinoptico_superficie.nc  msl (presión a nivel del mar)
@@ -61,15 +64,42 @@ def _descomprimir_si_zip(destino: Path) -> None:
     tmp.unlink()
 
 
-def descargar_sinoptico(fecha: str, carpeta: Path, horas, area, previos: int, forzar: bool):
+def _trabajos_foehn(base: dict) -> list:
+    return [
+        (config.NC_FOEHN_NIVELES, "reanalysis-era5-pressure-levels", {
+            **base,
+            "variable": ["geopotential", "temperature", "u_component_of_wind",
+                         "v_component_of_wind", "specific_humidity"],
+            "pressure_level": [str(n) for n in config.NIVELES_FOEHN],
+        }),
+        (config.NC_FOEHN_SUPERFICIE, "reanalysis-era5-single-levels", {
+            **base,
+            "variable": ["10m_u_component_of_wind", "10m_v_component_of_wind",
+                         "2m_temperature", "2m_dewpoint_temperature",
+                         "surface_pressure", "geopotential"],
+        }),
+    ]
+
+
+def descargar(fecha: str, carpeta: Path, horas, area, previos: int, forzar: bool,
+              sinoptico: bool, foehn: bool):
     import cdsapi  # import tardío: el resto del módulo no lo necesita
 
     carpeta.mkdir(parents=True, exist_ok=True)
     dias = _dias(fecha, previos)
-    base = _peticion_base(dias, horas, area)
     cliente = cdsapi.Client()
 
-    trabajos = [
+    trabajos = []
+    if foehn:  # dominio propio (banda estrecha), independiente de --area
+        trabajos += _trabajos_foehn(_peticion_base(dias, horas, config.AREA_FOEHN))
+    if sinoptico:
+        base = _peticion_base(dias, horas, area)
+        trabajos += _trabajos_sinoptico(base)
+    _ejecutar(cliente, trabajos, carpeta, forzar)
+
+
+def _trabajos_sinoptico(base: dict) -> list:
+    return [
         (config.NC_NIVELES, "reanalysis-era5-pressure-levels", {
             **base,
             "variable": ["geopotential", "temperature",
@@ -81,6 +111,9 @@ def descargar_sinoptico(fecha: str, carpeta: Path, horas, area, previos: int, fo
             "variable": ["mean_sea_level_pressure"],
         }),
     ]
+
+
+def _ejecutar(cliente, trabajos, carpeta: Path, forzar: bool):
     for nombre, dataset, peticion in trabajos:
         destino = carpeta / nombre
         if destino.exists() and not forzar:
@@ -98,6 +131,8 @@ def main(argv=None) -> int:
     p.add_argument("--fecha", required=True, help="AAAA-MM-DD")
     p.add_argument("--sinoptico", action="store_true",
                    help="descarga niveles 500/850 hPa y presión a nivel del mar")
+    p.add_argument("--foehn", action="store_true",
+                   help="descarga la banda para el corte vertical Atlántico→Mediterráneo")
     p.add_argument("--horas", help="horas UTC separadas por comas (def. 0,6,12,18)")
     p.add_argument("--dias-previos", type=int, default=0,
                    help="días anteriores a incluir (def. 0)")
@@ -108,10 +143,11 @@ def main(argv=None) -> int:
     a = p.parse_args(argv)
 
     date.fromisoformat(a.fecha)  # valida el formato
-    if not a.sinoptico:
-        p.error("de momento solo está implementado --sinoptico")
-    descargar_sinoptico(a.fecha, config.carpeta_evento(a.fecha, a.dir),
-                        config.parse_horas(a.horas), a.area, a.dias_previos, a.forzar)
+    if not (a.sinoptico or a.foehn):
+        p.error("indica --sinoptico y/o --foehn")
+    descargar(a.fecha, config.carpeta_evento(a.fecha, a.dir),
+              config.parse_horas(a.horas), a.area, a.dias_previos, a.forzar,
+              a.sinoptico, a.foehn)
     return 0
 
 

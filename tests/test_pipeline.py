@@ -1,0 +1,21 @@
+"""Prueba de humo con datos sintéticos (sin CDS): pytest -q"""
+from pathlib import Path
+
+import pandas as pd
+
+from aemet_informe import corte_foehn, mapas_sinopticos
+from tests import sinteticos
+
+
+def test_pipeline(tmp_path: Path):
+    sinteticos.sinoptico(tmp_path)
+    sinteticos.foehn(tmp_path)
+    assert mapas_sinopticos.main(["--fecha", "2026-07-25", "--dir", str(tmp_path), "--horas", "12"]) == 0
+    assert corte_foehn.main(["--fecha", "2026-07-25", "--dir", str(tmp_path), "--horas", "12"]) == 0
+    assert list((tmp_path / "mapas").glob("*.png")) and list((tmp_path / "cortes").glob("*.png"))
+    df = pd.read_csv(tmp_path / "serie_superficie.csv")
+    assert df["hr_pct"].between(0, 100).all()
+
+
+def test_humedad_relativa():
+    assert abs(corte_foehn.humedad_relativa(293.15, 293.15) - 100) < 1e-6

@@ -27,7 +27,7 @@ diapositivas:
   - titulo: Del viento al comportamiento del fuego
     puntos: [Ignición y humedad del combustible, Velocidad de propagación e intensidad, Focos secundarios, Interacción fuego–atmósfera]
     fuentes: [fernandes2016, modelado_portugal2019]
-  - titulo: "Caso de estudio — evento piloto (fecha por confirmar)"
+  - titulo: "Caso de estudio — poniente del 25 de julio de 2026 (Vall d'Uixó)"
     puntos: ["T−48 h → T−24 h → T0 → evolución", "500/850 hPa, PMSL, viento 10 m, T/HR, FWI y perímetro"]
     figura: ["mapas/sinoptico_*_12Z.png", "cortes/foehn_*_12Z.png"]
     fuentes: [era5, effis, millan1998]

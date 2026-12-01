@@ -16,6 +16,10 @@ AREA_SINOPTICA = (55.0, -30.0, 25.0, 10.0)
 NIVELES = (500, 850)
 HORAS = (0, 6, 12, 18)
 
+# Corte vertical tipo Föhn: banda estrecha alrededor de la latitud del punto
+NIVELES_FOEHN = (1000, 975, 950, 925, 900, 850, 800, 750, 700, 600, 500)
+AREA_FOEHN = (PUNTO_LAT + 1.0, -12.0, PUNTO_LAT - 1.0, 3.0)  # N, W, S, E
+
 # Carpeta raíz de eventos; cada evento vive en EVENTOS_DIR/<AAAA-MM-DD>
 EVENTOS_DIR = Path("eventos")
 
@@ -23,6 +27,10 @@ EVENTOS_DIR = Path("eventos")
 PREFIJO_NC = "era5_sinoptico"
 NC_NIVELES = f"{PREFIJO_NC}_niveles.nc"      # z, t, u, v en 500 y 850 hPa
 NC_SUPERFICIE = f"{PREFIJO_NC}_superficie.nc"  # msl
+
+
+NC_FOEHN_NIVELES = "era5_foehn_niveles.nc"      # z, t, u, v, q en NIVELES_FOEHN
+NC_FOEHN_SUPERFICIE = "era5_foehn_superficie.nc"  # u10, v10, t2m, d2m, sp, z (orografía)
 
 
 def carpeta_evento(fecha: str, base: Path | str | None = None) -> Path:

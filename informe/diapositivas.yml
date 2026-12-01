@@ -1,0 +1,48 @@
+# Contenido de la presentación. Editable a mano; generar_pptx.py lo convierte en PPTX.
+# figura: patrón glob relativo a eventos/<fecha>/ (se usa la primera coincidencia por patrón).
+# fuentes: ids de refs/fuentes.yml (se muestran en el pie y en las notas).
+titulo: Vientos del oeste e incendios forestales en la península ibérica
+subtitulo: Del flujo atlántico al poniente valenciano
+diapositivas:
+  - titulo: Introducción — ¿por qué Iberia?
+    puntos: [Superficie quemada anual y número de incendios, Grandes incendios y distribución regional, Ciclo estacional y evolución reciente]
+    fuentes: [miteco_egif, effis]
+  - titulo: ¿Qué hace peligroso un incendio?
+    puntos: [Temperatura, humedad relativa y viento, Precipitación y sequía, Humedad del combustible, vegetación y topografía]
+    fuentes: [aemet_peligro]
+  - titulo: Índice meteorológico de peligro (FWI)
+    puntos: [Componentes del FWI, "AEMET: IPIF (2026) con vegetación y humedad del suelo", "IPMA: RCM = FWI + RHI + área quemada"]
+    fuentes: [aemet_peligro, ipma_rcm, effis]
+  - titulo: Meteorología de la península ibérica
+    puntos: [Influencia atlántica, Orografía, Influencia mediterránea]
+    fuentes: []
+  - titulo: Flujo del oeste — configuración sinóptica
+    puntos: [Borrasca atlántica y anticiclón de las Azores, Gradiente de presión, Vaguada en altura]
+    figura: ["mapas/sinoptico_*_12Z.png"]
+    fuentes: [era5, purificacao2024, millan1998]
+  - titulo: El poniente — mecanismo Föhn
+    puntos: ["Ascenso por barlovento y pérdida de humedad", "Descenso por sotavento: compresión, calentamiento y secado", "Viento más fuerte, cálido y seco"]
+    figura: ["cortes/foehn_*_12Z.png"]
+    fuentes: [millan1998, era5]
+  - titulo: Del viento al comportamiento del fuego
+    puntos: [Ignición y humedad del combustible, Velocidad de propagación e intensidad, Focos secundarios, Interacción fuego–atmósfera]
+    fuentes: [fernandes2016, modelado_portugal2019]
+  - titulo: "Caso de estudio — evento piloto (fecha por confirmar)"
+    puntos: ["T−48 h → T−24 h → T0 → evolución", "500/850 hPa, PMSL, viento 10 m, T/HR, FWI y perímetro"]
+    figura: ["mapas/sinoptico_*_12Z.png", "cortes/foehn_*_12Z.png"]
+    fuentes: [era5, effis, millan1998]
+  - titulo: Pero… el oeste no es toda la historia
+    puntos: ["Portugal y Galicia: regímenes N/NE/E", "Cataluña: tramontana", "SE: regímenes cálidos y secos del E/S", "No hay un único «viento de incendio ibérico»"]
+    fuentes: [rivassoriano2013, carmo2022, purificacao2024, ipma_rcm]
+  - titulo: Circulación a gran escala
+    puntos: [NAO, "WeMO (oscilación del Mediterráneo occidental)", Bloqueos y dorsales atlánticas]
+    fuentes: [rodrigues2021, fernandes2016]
+  - titulo: Cambio climático y tiempo meteorológico de incendio
+    puntos: ["Tendencias del FWI y temporadas más largas", Proyecciones, "Eventos compuestos cálidos, secos y ventosos"]
+    fuentes: [fwi2026, sciencedirect2020]
+  - titulo: Implicaciones operativas
+    puntos: [Predicción y alerta temprana, "Viento + HR + T + combustible", Predictibilidad potencial]
+    fuentes: [aemet_peligro, ipma_rcm, carmo2022]
+  - titulo: Conclusiones
+    puntos: ["Atlántico → orografía → poniente → aire cálido, seco y ventoso → desecación → propagación", "El mecanismo no es universal: cada región tiene su régimen"]
+    fuentes: []

@@ -4,5 +4,7 @@ xarray
 netCDF4
 matplotlib
 cdsapi
+python-pptx
+pyyaml
 # opcional: costas y fronteras en los mapas
 # cartopy

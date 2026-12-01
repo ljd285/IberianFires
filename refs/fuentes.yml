@@ -1,0 +1,133 @@
+# Fuentes del informe, ordenadas por nivel: oficial -> cientifica -> operativa.
+# `verificada: false` = tal como aparece en el plan de trabajo; hay que comprobar
+# título, DOI y enlace antes de citarla (ver .github/workflows/refs.yml).
+# No se inventan DOIs/URLs: si no se conocen, `url: null`.
+fuentes:
+  # ---------------------------------------------------------------- oficial
+  - id: miteco_egif
+    nivel: oficial
+    titulo: Estadística General de Incendios Forestales (EGIF)
+    autor: MITECO
+    url: null          # localizar en miteco.gob.es
+    diapositivas: [1]
+    nota: Serie desde 1968, >150 variables por incendio. Distinguir provisional/definitiva.
+    verificada: false
+  - id: effis
+    nivel: oficial
+    titulo: European Forest Fire Information System (EFFIS)
+    autor: Copernicus
+    url: https://forest-fire.emergency.copernicus.eu/
+    diapositivas: [1, 3, 8]
+    nota: Comparación España–Portugal, perímetros, FWI, área quemada.
+    verificada: false
+  - id: aemet_peligro
+    nivel: oficial
+    titulo: Interpretación del peligro de incendios forestales (índice IPIF, 2026)
+    autor: AEMET
+    url: https://www.aemet.es
+    diapositivas: [2, 3, 12]
+    nota: Enlace genérico; localizar la página concreta del índice.
+    verificada: false
+  - id: ipma_rcm
+    nivel: oficial
+    titulo: Perigo de incêndio rural (RCM) y datos meteorológicos de incendios
+    autor: IPMA
+    url: https://www.ipma.pt
+    diapositivas: [3, 9, 12]
+    nota: FWI + RHI + área quemada previa; disponibles datos FWI y AROME.
+    verificada: false
+  # -------------------------------------------------------------- cientifica
+  - id: millan1998
+    nivel: cientifica
+    prioridad: 5
+    titulo: Meteorological Processes Relevant to Forest Fire Dynamics on the Spanish Mediterranean Coast
+    autor: Millán et al.
+    año: 1998
+    revista: Journal of Applied Meteorology
+    doi: null          # comprobar
+    diapositivas: [5, 6, 8]
+    nota: Referencia central sobre ponientes tipo Föhn en Valencia.
+    verificada: false
+  - id: rodrigues2021
+    nivel: cientifica
+    prioridad: 5
+    titulo: Spatio-Temporal Domains of Wildfire-Prone Teleconnection Patterns in the Western Mediterranean Basin
+    autor: Rodrigues et al.
+    año: 2021
+    doi: null
+    diapositivas: [10]
+    nota: Circulación a gran escala (WeMO) y fuego.
+    verificada: false
+  - id: purificacao2024
+    nivel: cientifica
+    prioridad: 5
+    titulo: Exploring the atmospheric conditions increasing fire danger in the Iberian Peninsula
+    autor: Purificação et al.
+    año: 2024
+    doi: null
+    diapositivas: [5, 9]
+    verificada: false
+  - id: rivassoriano2013
+    nivel: cientifica
+    prioridad: 4
+    titulo: Circulation weather types and wildland forest fires in the western Iberian Peninsula
+    autor: Rivas Soriano et al.
+    año: 2013
+    doi: null
+    diapositivas: [9]
+    nota: Contrapunto, dominan los regímenes del E/NE en el oeste.
+    verificada: false
+  - id: fernandes2016
+    nivel: cientifica
+    prioridad: 4
+    titulo: Characteristics and controls of extremely large wildfires in the western Mediterranean Basin
+    autor: Fernandes et al.
+    año: 2016
+    doi: null
+    diapositivas: [7, 10]
+    verificada: false
+  - id: carmo2022
+    nivel: cientifica
+    prioridad: 4
+    titulo: The climatology of extreme wildfires in Portugal, 1980–2018
+    autor: Carmo et al.
+    año: 2022
+    doi: null
+    diapositivas: [9, 12]
+    verificada: false
+  - id: sciencedirect2020
+    nivel: cientifica
+    prioridad: 4
+    titulo: Recent evolution of spatial and temporal patterns of burnt areas and fire weather risk in the Iberian Peninsula
+    autor: por identificar
+    año: 2020
+    doi: null
+    diapositivas: [1, 11]
+    verificada: false
+  - id: fwi2026
+    nivel: cientifica
+    prioridad: 4
+    titulo: Major intensification of fire weather across southern Europe in recent decades
+    autor: por identificar
+    año: 2026
+    revista: Scientific Reports
+    doi: null
+    diapositivas: [11]
+    nota: Citado en el plan; comprobar que existe tal como se describe.
+    verificada: false
+  - id: modelado_portugal2019
+    nivel: cientifica
+    titulo: Modelling the Atmospheric Environment Associated with a Wind-Driven Fire Event in Portugal
+    autor: por identificar
+    doi: null
+    diapositivas: [7]
+    verificada: false
+  # --------------------------------------------------------------- operativa
+  - id: era5
+    nivel: operativa
+    titulo: ERA5 hourly data on pressure levels / single levels
+    autor: ECMWF / Copernicus Climate Data Store
+    url: https://cds.climate.copernicus.eu
+    diapositivas: [5, 6, 8]
+    nota: Fuente de los mapas sinópticos y del corte Föhn de este informe.
+    verificada: false

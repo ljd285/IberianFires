@@ -28,7 +28,7 @@ diapositivas:
     fuentes: [millan1998, era5]
   - titulo: Del viento al comportamiento del fuego
     puntos: [Ignición y humedad del combustible, Velocidad de propagación e intensidad, Focos secundarios, Interacción fuego–atmósfera]
-    fuentes: [fernandes2016, modelado_portugal2019]
+    fuentes: [fernandes2016, purificacao2022]
   - titulo: "Caso de estudio — poniente del 25 de julio de 2026 (Vall d'Uixó)"
     disposicion: fila
     puntos: ["Situación a las 12Z: Z500 y chorro del SW, PMSL, T850 y viento del oeste", "Corte W–E: aire descendente, cálido y seco a sotavento"]
@@ -52,7 +52,7 @@ diapositivas:
     fuentes: [rodrigues2021, fernandes2016]
   - titulo: Cambio climático y tiempo meteorológico de incendio
     puntos: ["Tendencias del FWI y temporadas más largas", Proyecciones, "Eventos compuestos cálidos, secos y ventosos"]
-    fuentes: [fwi2026, sciencedirect2020]
+    fuentes: [feron2026, calheiros2020, calheiros2021, portugal_cmip6_2024, nw_iberia_2025]
   - titulo: Implicaciones operativas
     puntos: [Predicción y alerta temprana, "Viento + HR + T + combustible", Predictibilidad potencial]
     fuentes: [aemet_peligro, ipma_rcm, carmo2022]

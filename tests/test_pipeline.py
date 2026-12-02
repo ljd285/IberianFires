@@ -76,3 +76,29 @@ def test_patron_fechas_pptx():
     gen = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gen)
     assert gen._patron("m/s_{T-48}_12Z_{T-24}_{T0}", "2026-07-25") == "m/s_20260723_12Z_20260724_20260725"
+
+
+def test_fuentes_coherentes():
+    import yaml
+
+    raiz = Path(__file__).resolve().parents[1]
+    fuentes = yaml.safe_load((raiz / "refs/fuentes.yml").read_text(encoding="utf-8"))["fuentes"]
+    ids = [f["id"] for f in fuentes]
+    assert len(ids) == len(set(ids))
+    assert all(f["verificada"] in (True, False, "parcial") for f in fuentes)
+    assert [f["nivel"] for f in fuentes] == sorted((f["nivel"] for f in fuentes),
+                                                   key=["oficial", "cientifica", "operativa"].index)
+    diap = yaml.safe_load((raiz / "informe/diapositivas.yml").read_text(encoding="utf-8"))["diapositivas"]
+    usados = {i for d in diap for i in d.get("fuentes", [])}
+    assert usados <= set(ids)
+
+
+def test_comprobar_compara_titulos():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("comp", Path(__file__).resolve().parents[1] / "refs/comprobar.py")
+    comp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(comp)
+    assert comp.parecido("Exploring the atmospheric conditions increasing fire danger in the Iberian Peninsula",
+                         "Exploring the atmospheric conditions increasing fire danger in the Iberian Peninsula.") > 0.95
+    assert comp.parecido("Millán 1998 fire", "Calheiros recent evolution of burnt areas") < 0.5

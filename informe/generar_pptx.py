@@ -50,11 +50,22 @@ def _figuras(carpeta: Path, patrones, fecha: str) -> list[Path]:
     return out
 
 
+def _corto(r: dict) -> str:
+    """Cita corta: campo `corto`, o primer apellido (+ et al.) y año."""
+    if r.get("corto"):
+        return r["corto"]
+    autor = r["autor"]
+    if "," in autor or "et al" in autor:
+        autor = autor.split(",")[0].replace(" et al.", "").strip() + " et al."
+    return f"{autor}, {r['año']}" if r.get("año") else autor
+
+
+def _estado(r: dict) -> str:
+    return {True: "", "parcial": " [VERIFICACIÓN PARCIAL]"}.get(r.get("verificada"), " [SIN VERIFICAR]")
+
+
 def _pie(fuentes, refs) -> str:
-    nombres = []
-    for i in fuentes:
-        r = refs.get(i)
-        nombres.append(f"{r['autor']}{', ' + str(r['año']) if r.get('año') else ''}" if r else f"[{i}?]")
+    nombres = [_corto(refs[i]) if i in refs else f"[{i}?]" for i in fuentes]
     return "Fuentes: " + "; ".join(nombres) if nombres else ""
 
 
@@ -107,14 +118,13 @@ def construir(fecha: str, salida: Path) -> None:
             _texto(s, Inches(0.5), H - Inches(0.8), W - Inches(1), Inches(0.6), [pie], 11, GRIS)
         s.notes_slide.notes_text_frame.text = "\n".join(
             f"- {refs[i]['titulo']} ({NIVELES.get(refs[i]['nivel'])})"
-            f"{'' if refs[i].get('verificada') else ' [SIN VERIFICAR]'}"
+            f"{_estado(refs[i])}"
             for i in d.get("fuentes", []) if i in refs)
 
     s = prs.slides.add_slide(vacia)  # fuentes, de oficial a operativa
     _texto(s, Inches(0.5), Inches(0.3), W - Inches(1), Inches(1), ["Fuentes"], 28, AZUL, True)
     orden = list(NIVELES)
-    lineas = [f"[{NIVELES[r['nivel']]}] {r['autor']}"
-              f"{', ' + str(r['año']) if r.get('año') else ''} — {r['titulo']}"
+    lineas = [f"[{NIVELES[r['nivel']]}] {_corto(r)} — {r['titulo']}{_estado(r)}"
               for r in sorted(fuentes, key=lambda r: (orden.index(r["nivel"]), -r.get("prioridad", 0)))]
     _texto(s, Inches(0.5), Inches(1.3), W - Inches(1), Inches(5.8), lineas, 11)
 

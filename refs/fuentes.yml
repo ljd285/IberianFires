@@ -1,17 +1,20 @@
 # Fuentes del informe, ordenadas por nivel: oficial -> cientifica -> operativa.
-# `verificada: false` = tal como aparece en el plan de trabajo; hay que comprobar
-# título, DOI y enlace antes de citarla (ver .github/workflows/refs.yml).
-# No se inventan DOIs/URLs: si no se conocen, `url: null`.
+# verificada: true    = contrastada con la página/registro de la fuente (ver `verificacion`)
+#             parcial = existe y se ha localizado, pero falta algún dato (se dice cuál)
+#             false   = no contrastada
+# Contraste hecho el 2026-12-02 con búsqueda web (Crossref no es accesible desde el entorno de
+# desarrollo; refs/comprobar.py lo hará en Actions). No se inventan DOIs/URLs: null si no se conocen.
 fuentes:
   # ---------------------------------------------------------------- oficial
   - id: miteco_egif
     nivel: oficial
     titulo: Estadística General de Incendios Forestales (EGIF)
     autor: MITECO
-    url: null          # localizar en miteco.gob.es
+    url: https://www.miteco.gob.es/es/biodiversidad/temas/incendios-forestales/estadisticas-datos.html
     diapositivas: [1]
-    nota: Serie desde 1968, >150 variables por incendio. Distinguir provisional/definitiva.
-    verificada: false
+    nota: Serie desde 1968; >150 campos por parte de incendio; unidad estadística el término municipal; gran incendio >=500 ha. Distinguir datos provisionales y definitivos.
+    verificada: true
+    verificacion: Página oficial de MITECO localizada; descarga de la base histórica nacional y memoria metodológica en PDF.
   - id: effis
     nivel: oficial
     titulo: European Forest Fire Information System (EFFIS)
@@ -20,114 +23,178 @@ fuentes:
     diapositivas: [1, 3, 8]
     nota: Comparación España–Portugal, perímetros, FWI, área quemada.
     verificada: false
+    verificacion: No contrastada todavía.
   - id: aemet_peligro
     nivel: oficial
-    titulo: Interpretación del peligro de incendios forestales (índice IPIF, 2026)
+    titulo: AEMET pone en marcha el nuevo índice de peligro de incendios forestales (IPIF)
     autor: AEMET
-    url: https://www.aemet.es
+    año: 2026
+    url: https://www.aemet.es/es/noticias/2026/05/nuevo_indice_ipif
     diapositivas: [2, 3, 12]
-    nota: Enlace genérico; localizar la página concreta del índice.
-    verificada: false
+    nota: Añade estado de la vegetación (satélite/NDVI) y humedad del suelo a T, HR, viento y lluvia; resolución de 5 km a 1 km; categorías de 5 a 6; umbrales con 2015–2024. Nota de prensa (mayo 2026), sin metodología técnica completa.
+    verificada: true
+    verificacion: Nota de AEMET (y nota del MITECO de 28-may-2026) localizadas.
   - id: ipma_rcm
     nivel: oficial
-    titulo: Perigo de incêndio rural (RCM) y datos meteorológicos de incendios
+    titulo: Perigo de Incêndio Rural — FWI y RCM (Risco Conjuntural e Meteorológico)
     autor: IPMA
-    url: https://www.ipma.pt
+    url: https://www.ipma.pt/pt/enciclopedia/otempo/risco.incendio/index.jsp
     diapositivas: [3, 9, 12]
-    nota: FWI + RHI + área quemada previa; disponibles datos FWI y AROME.
-    verificada: false
+    nota: RCM = FWI diario + componente de perigosidade estrutural (cartografía del ICNF), con matriz de ponderación. El plan citaba además «área quemada previa» y un «RHI» que NO se han podido confirmar; usar la nota metodológica del RCM (IPMA, 2023) antes de afirmarlo.
+    verificada: parcial
+    verificacion: Páginas y notas metodológicas del IPMA (2020, 2023) localizadas; FWI/RCM confirmados, RHI y área quemada previa no.
   # -------------------------------------------------------------- cientifica
   - id: millan1998
     nivel: cientifica
     prioridad: 5
     titulo: Meteorological Processes Relevant to Forest Fire Dynamics on the Spanish Mediterranean Coast
-    autor: Millán et al.
+    autor: Millán, Estrela, Badenas
     año: 1998
-    revista: Journal of Applied Meteorology
-    doi: null          # comprobar
+    revista: Journal of Applied Meteorology (por confirmar)
+    doi: null
     diapositivas: [5, 6, 8]
-    nota: Referencia central sobre ponientes tipo Föhn en Valencia.
-    verificada: false
+    nota: Citada en NHESS (2011) como estudio de la interacción entre el flujo sinóptico a 700/500 hPa y los vientos regionales en la dinámica de incendios de la costa mediterránea española. Obra emparentada localizada, del mismo grupo - Millán, Estrela, Badenas (1997), «Situaciones sinópticas asociadas a la dinámica de incendios forestales en la Comunidad Valenciana», Ecología 11, 3-29. No se ha localizado el registro de la revista ni el DOI; el plan la atribuye a las revistas de la AMS.
+    verificada: parcial
+    verificacion: Existencia respaldada por una cita en NHESS 2011; título exacto, revista y DOI sin comprobar. Conseguir el registro (AMS) antes de citar.
   - id: rodrigues2021
     nivel: cientifica
     prioridad: 5
     titulo: Spatio-Temporal Domains of Wildfire-Prone Teleconnection Patterns in the Western Mediterranean Basin
-    autor: Rodrigues et al.
+    autor: Rodrigues, Mariani, Russo, Salis, Galizia, Cardil
     año: 2021
-    doi: null
+    revista: Geophysical Research Letters 48(19), e2021GL094238
+    doi: 10.1029/2021GL094238
     diapositivas: [10]
-    nota: Circulación a gran escala (WeMO) y fuego.
-    verificada: false
+    nota: La NAO domina el número de incendios en la península ibérica y la WeMO modula la actividad en la costa mediterránea.
+    verificada: true
+    verificacion: Registro localizado en repositorios institucionales (HAL, Zaguán).
   - id: purificacao2024
     nivel: cientifica
     prioridad: 5
     titulo: Exploring the atmospheric conditions increasing fire danger in the Iberian Peninsula
-    autor: Purificação et al.
+    autor: Purificação, Campos, Henkes, Couto
     año: 2024
-    doi: null
+    revista: Quarterly Journal of the Royal Meteorological Society 150(763), 3475-3494
+    doi: 10.1002/qj.4776
     diapositivas: [5, 9]
-    verificada: false
+    nota: CUIDADO con el encaje - el estudio es de simulación Meso-NH a 2,5 km de megaincendios del extremo SW de Portugal; encuentra que las salidas convectivas aumentan el peligro y que el efecto orográfico fue el factor principal. No trata del flujo del oeste en general; usarla para orografía y peligro, no como respaldo del mecanismo poniente.
+    verificada: true
+    verificacion: Registro localizado (Évora/Wiley); resumen contrastado.
   - id: rivassoriano2013
     nivel: cientifica
     prioridad: 4
     titulo: Circulation weather types and wildland forest fires in the western Iberian Peninsula
     autor: Rivas Soriano et al.
     año: 2013
-    doi: null
+    revista: International Journal of Climatology (por confirmar)
+    doi: 10.1002/joc.3520
     diapositivas: [9]
-    nota: Contrapunto, dominan los regímenes del E/NE en el oeste.
-    verificada: false
+    nota: Los tipos del E, NE y NE híbrido anticiclónico se asocian con más incendios en Portugal y Galicia (549, 357 y 309 incendios/día frente a una media de 299). No confundir con Trigo et al. (2013), doi 10.1002/joc.3749, que modela el área quemada de toda Iberia.
+    verificada: parcial
+    verificacion: Título y DOI localizados en un listado (Zendy); autoría y revista sin confirmar en la web de la revista.
   - id: fernandes2016
     nivel: cientifica
-    prioridad: 4
+    prioridad: 3
     titulo: Characteristics and controls of extremely large wildfires in the western Mediterranean Basin
-    autor: Fernandes et al.
+    autor: Fernandes, Barros, Pinto, Santos
     año: 2016
+    revista: Journal of Geophysical Research - Biogeosciences 121(8), 2141-2157
     doi: null
-    diapositivas: [7, 10]
-    verificada: false
+    diapositivas: [7]
+    nota: CUIDADO - pese al título, el resumen se centra en Portugal (incendios de 2.500 a ~24.800 ha, 1998-2013) y en combustible y tiempo frente al tamaño del incendio. No es una referencia sobre regímenes de circulación como suponía el plan.
+    verificada: true
+    verificacion: Registro en Tall Timbers/FRAMES y BibBase.
   - id: carmo2022
     nivel: cientifica
     prioridad: 4
-    titulo: The climatology of extreme wildfires in Portugal, 1980–2018
-    autor: Carmo et al.
+    titulo: "The climatology of extreme wildfires in Portugal, 1980-2018: Contributions to forecasting and preparedness"
+    autor: Carmo, Ferreira, Mendes, Silva et al.
     año: 2022
-    doi: null
+    revista: International Journal of Climatology
+    doi: 10.1002/joc.7411
     diapositivas: [9, 12]
-    verificada: false
-  - id: sciencedirect2020
+    nota: Flujos del NE y del E se asocian de forma significativa con periodos de incendios extremos; bajas al W/NW de Iberia con aire del sur relacionadas con eventos catastróficos. Los repositorios dan 2021 (en línea); la revista, 2022.
+    verificada: true
+    verificacion: Registro en el repositorio de la Universidade Nova y en listados con DOI.
+  - id: calheiros2020
     nivel: cientifica
     prioridad: 4
     titulo: Recent evolution of spatial and temporal patterns of burnt areas and fire weather risk in the Iberian Peninsula
-    autor: por identificar
+    autor: Calheiros, Nunes, Pereira
     año: 2020
-    doi: null
+    revista: Agricultural and Forest Meteorology 287, 107923
+    doi: 10.1016/j.agrformet.2020.107923
     diapositivas: [1, 11]
-    verificada: false
-  - id: fwi2026
+    nota: Cuatro pirorregiones (NW, N, SW, E) y días de severidad extrema (DSR > p95) en 1980-2017.
+    verificada: true
+    verificacion: Registro en el repositorio de la Universidade de Lisboa.
+  - id: calheiros2021
+    nivel: cientifica
+    prioridad: 4
+    titulo: Assessing impacts of future climate change on extreme fire weather and pyro-regions in Iberian Peninsula
+    autor: Calheiros, Pereira, Nunes
+    año: 2021
+    revista: Science of the Total Environment 754
+    doi: null
+    diapositivas: [11]
+    nota: Más riesgo de tiempo de incendio, sobre todo en primavera tardía y otoño y en el S y E; temporada más larga y dura.
+    verificada: true
+    verificacion: Registro en Wageningen y resúmenes.
+  - id: portugal_cmip6_2024
+    nivel: cientifica
+    titulo: High-resolution projections of future FWI conditions for Portugal according to CMIP6 future climate scenarios
+    autor: por identificar
+    año: 2024
+    revista: Theoretical and Applied Climatology
+    doi: 10.1007/s00704-024-05142-y
+    diapositivas: [11]
+    nota: WRF a ~6 km forzado con MPI; SSP2-4.5, SSP2-7.0 y SSP5-8.5; 2046-2065 y 2081-2100. Aumentan los días de FWI muy alto/extremo (>38).
+    verificada: parcial
+    verificacion: Enlace de Springer y DOI localizados; autoría no confirmada.
+  - id: feron2026
     nivel: cientifica
     prioridad: 4
     titulo: Major intensification of fire weather across southern Europe in recent decades
-    autor: por identificar
+    autor: Feron, Cordero, Damiani et al.
     año: 2026
-    revista: Scientific Reports
-    doi: null
+    revista: Scientific Reports 16, 21852 (30-jul-2026)
+    doi: 10.1038/s41598-026-61756-4
     diapositivas: [11]
-    nota: Citado en el plan; comprobar que existe tal como se describe.
-    verificada: false
-  - id: modelado_portugal2019
+    nota: ERA5 y registros nacionales 1981-2025. Los días de tiempo propicio al fuego se han más que duplicado en gran parte de Iberia, Francia, Italia y Grecia; el número de incendios y el área quemada han bajado. Cifras tomadas de notas de prensa; revisar el artículo.
+    verificada: true
+    verificacion: Cita completa y DOI en nota de prensa de Nature Portfolio y cobertura; texto completo no leído.
+  - id: purificacao2022
     nivel: cientifica
     titulo: Modelling the Atmospheric Environment Associated with a Wind-Driven Fire Event in Portugal
-    autor: por identificar
-    doi: null
+    autor: Purificação, Andrade, Potes, Salgueiro, Couto, Salgado
+    año: 2022
+    revista: Atmosphere 13(7), 1124
+    doi: null          # probable 10.3390/atmos13071124 (patrón MDPI); comprobar
+    url: https://mdpi.com/2073-4433/13/7/1124
     diapositivas: [7]
-    verificada: false
+    nota: Se publicó en 2022 (el plan no lo fechaba). El incendio fue el mayor registrado en Portugal en 2019, ~9.000 ha en 12 h; viento medio ~7 m/s y rachas de 15 m/s, con anticiclón de las Azores y bajas térmicas ibéricas. La dirección NW citada por el plan no se ha confirmado.
+    verificada: true
+    verificacion: Registro MDPI y repositorio de Évora.
+  - id: nw_iberia_2025
+    nivel: cientifica
+    titulo: Environmental drivers of burned area and fire severity in the 2025 extreme fire season in NW Iberia
+    autor: por identificar
+    año: 2026
+    revista: Fire Ecology (prefijo s42408; por confirmar)
+    doi: null          # probable 10.1186/s42408-026-00465-9 (a partir de la URL); comprobar
+    url: https://link.springer.com/article/10.1186/s42408-026-00465-9
+    diapositivas: [8, 11]
+    nota: Severidad alta y moderada-alta >65 % del área quemada; factores ascendentes (carga de combustible, cobertura forestal, topografía).
+    verificada: parcial
+    verificacion: Enlace de Springer localizado; título exacto, autoría y revista sin confirmar.
   # --------------------------------------------------------------- operativa
   - id: era5
     nivel: operativa
     titulo: ERA5 hourly data on pressure levels / single levels
     autor: ECMWF / Copernicus (copia ARCO-ERA5, Google)
+    corto: ERA5 (ECMWF/Copernicus, vía ARCO-ERA5)
     url: https://cds.climate.copernicus.eu
     diapositivas: [5, 6, 8]
-    nota: Fuente de los mapas sinópticos y del corte Föhn. Descargado de gs://gcp-public-data-arco-era5 (misma reanálisis ERA5).
-    verificada: false
+    nota: Fuente de los mapas sinópticos y del corte Föhn. Descargado de gs://gcp-public-data-arco-era5 (misma reanálisis ERA5); ERA5 final hasta 2026-07-31.
+    verificada: true
+    verificacion: Almacén ARCO-ERA5 leído directamente (metadatos y datos del evento).

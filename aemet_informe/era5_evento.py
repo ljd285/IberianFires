@@ -8,7 +8,7 @@ Con --foehn deja además era5_foehn_niveles.nc y era5_foehn_superficie.nc
 
 Con --sinoptico deja en eventos/<fecha>/ dos NetCDF:
     era5_sinoptico_niveles.nc     z, t, u, v en 500 y 850 hPa
-    era5_sinoptico_superficie.nc  msl (presión a nivel del mar)
+    era5_sinoptico_z1000.nc       z a 1000 hPa (con él se aproxima la PMSL)
 
 Requiere credenciales del CDS (~/.cdsapirc), ver https://cds.climate.copernicus.eu
 """
@@ -108,9 +108,10 @@ def _trabajos_sinoptico(base: dict) -> list:
                          "u_component_of_wind", "v_component_of_wind"],
             "pressure_level": [str(n) for n in config.NIVELES],
         }),
-        (config.NC_SUPERFICIE, "reanalysis-era5-single-levels", {
+        (config.NC_Z1000, "reanalysis-era5-pressure-levels", {
             **base,
-            "variable": ["mean_sea_level_pressure"],
+            "variable": ["geopotential"],
+            "pressure_level": ["1000"],
         }),
     ]
 
@@ -149,7 +150,7 @@ def main(argv=None) -> int:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--fecha", required=True, help="AAAA-MM-DD")
     p.add_argument("--sinoptico", action="store_true",
-                   help="descarga niveles 500/850 hPa y presión a nivel del mar")
+                   help="descarga niveles 500/850 hPa y Z1000 (para aproximar la PMSL)")
     p.add_argument("--foehn", action="store_true",
                    help="descarga la banda para el corte vertical Atlántico→Mediterráneo")
     p.add_argument("--horas", help="horas UTC separadas por comas (def. 0,6,12,18)")

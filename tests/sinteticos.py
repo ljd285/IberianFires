@@ -33,11 +33,11 @@ def sinoptico(carpeta, **kw):
         "u": _campo(c, lambda *g: 15 + 5 * np.sin(g[3] / 6)),
         "v": _campo(c, lambda *g: 3 * np.cos(g[2] / 5)),
     }, coords=c)
-    c2 = {k: v for k, v in c.items() if k != "pressure_level"}
-    sup = xr.Dataset({"msl": _campo(c2, lambda *g: 101000 - 600 * np.cos(g[1] / 6) + 200 * g[0])},
-                     coords=c2)
+    c1 = {**c, "pressure_level": [1000]}
+    z1000 = xr.Dataset(
+        {"z": _campo(c1, lambda *g: 9.80665 * (200 - 150 * np.cos(g[2] / 6) + 5 * g[0]))}, coords=c1)
     niv.to_netcdf(carpeta / config.NC_NIVELES)
-    sup.to_netcdf(carpeta / config.NC_SUPERFICIE)
+    z1000.to_netcdf(carpeta / config.NC_Z1000)
 
 
 def foehn(carpeta, **kw):

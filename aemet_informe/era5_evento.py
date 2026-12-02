@@ -142,3 +142,33 @@ def _ejecutar(cliente, trabajos, carpeta: Path, forzar: bool):
     if fallos:
         raise SystemExit("[era5] fallaron: " + "; ".join(fallos))
     print(f"[era5] listo: {carpeta}")
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--fecha", required=True, help="AAAA-MM-DD")
+    p.add_argument("--sinoptico", action="store_true",
+                   help="descarga niveles 500/850 hPa y presión a nivel del mar")
+    p.add_argument("--foehn", action="store_true",
+                   help="descarga la banda para el corte vertical Atlántico→Mediterráneo")
+    p.add_argument("--horas", help="horas UTC separadas por comas (def. 0,6,12,18)")
+    p.add_argument("--dias-previos", type=int, default=0,
+                   help="días anteriores a incluir (def. 0)")
+    p.add_argument("--area", type=float, nargs=4, metavar=("N", "W", "S", "E"),
+                   default=config.AREA_SINOPTICA)
+    p.add_argument("--dir", help="carpeta del evento (def. eventos/<fecha>)")
+    p.add_argument("--forzar", action="store_true", help="redescargar aunque exista")
+    a = p.parse_args(argv)
+
+    date.fromisoformat(a.fecha)  # valida el formato
+    if not (a.sinoptico or a.foehn):
+        p.error("indica --sinoptico y/o --foehn")
+    descargar(a.fecha, config.carpeta_evento(a.fecha, a.dir),
+              config.parse_horas(a.horas), a.area, a.dias_previos, a.forzar,
+              a.sinoptico, a.foehn)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

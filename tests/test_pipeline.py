@@ -37,3 +37,14 @@ def test_descarga_paralela_conserva_lo_descargado(tmp_path: Path):
     with pytest.raises(SystemExit):
         era5_evento._ejecutar(Falso, trabajos, tmp_path, False)
     assert (tmp_path / "a.nc").exists() and not (tmp_path / "b.nc").exists()
+
+
+def test_era5_main_llama_a_descargar(monkeypatch, tmp_path: Path):
+    """Regresión: main() debe existir y pasar --foehn/--sinoptico a descargar()."""
+    from aemet_informe import era5_evento
+
+    llamadas = []
+    monkeypatch.setattr(era5_evento, "descargar", lambda *a: llamadas.append(a))
+    assert era5_evento.main(["--fecha", "2026-07-25", "--sinoptico", "--foehn",
+                             "--dias-previos", "2", "--dir", str(tmp_path)]) == 0
+    assert llamadas and llamadas[0][-2:] == (True, True)

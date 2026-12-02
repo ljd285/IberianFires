@@ -126,8 +126,8 @@ fuentes:
   - id: era5
     nivel: operativa
     titulo: ERA5 hourly data on pressure levels / single levels
-    autor: ECMWF / Copernicus Climate Data Store
+    autor: ECMWF / Copernicus (copia ARCO-ERA5, Google)
     url: https://cds.climate.copernicus.eu
     diapositivas: [5, 6, 8]
-    nota: Fuente de los mapas sinópticos y del corte Föhn de este informe.
+    nota: Fuente de los mapas sinópticos y del corte Föhn. Descargado de gs://gcp-public-data-arco-era5 (misma reanálisis ERA5).
     verificada: false

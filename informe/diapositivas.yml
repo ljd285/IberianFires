@@ -17,20 +17,33 @@ diapositivas:
     puntos: [Influencia atlántica, Orografía, Influencia mediterránea]
     fuentes: []
   - titulo: Flujo del oeste — configuración sinóptica
+    disposicion: fila
     puntos: [Borrasca atlántica y anticiclón de las Azores, Gradiente de presión, Vaguada en altura]
-    figura: ["mapas/sinoptico_*_12Z.png"]
+    figura: ["mapas/sinoptico_{T0}_12Z.png"]
     fuentes: [era5, purificacao2024, millan1998]
   - titulo: El poniente — mecanismo Föhn
+    disposicion: fila
     puntos: ["Ascenso por barlovento y pérdida de humedad", "Descenso por sotavento: compresión, calentamiento y secado", "Viento más fuerte, cálido y seco"]
-    figura: ["cortes/foehn_*_12Z.png"]
+    figura: ["cortes/foehn_{T0}_12Z.png"]
     fuentes: [millan1998, era5]
   - titulo: Del viento al comportamiento del fuego
     puntos: [Ignición y humedad del combustible, Velocidad de propagación e intensidad, Focos secundarios, Interacción fuego–atmósfera]
     fuentes: [fernandes2016, modelado_portugal2019]
   - titulo: "Caso de estudio — poniente del 25 de julio de 2026 (Vall d'Uixó)"
-    puntos: ["T−48 h → T−24 h → T0 → evolución", "500/850 hPa, PMSL, viento 10 m, T/HR, FWI y perímetro"]
-    figura: ["mapas/sinoptico_*_12Z.png", "cortes/foehn_*_12Z.png"]
+    disposicion: fila
+    puntos: ["Situación a las 12Z: Z500 y chorro del SW, PMSL, T850 y viento del oeste", "Corte W–E: aire descendente, cálido y seco a sotavento"]
+    figura: ["mapas/sinoptico_{T0}_12Z.png", "cortes/foehn_{T0}_12Z.png"]
     fuentes: [era5, effis, millan1998]
+  - titulo: "Evolución T−48 h → T−24 h → T0 (12Z)"
+    disposicion: fila
+    puntos: ["Cada día a las 12Z: se intensifica el flujo del SW/W en altura y aumenta el gradiente de presión"]
+    figura: ["mapas/sinoptico_{T-48}_12Z.png", "mapas/sinoptico_{T-24}_12Z.png", "mapas/sinoptico_{T0}_12Z.png"]
+    fuentes: [era5]
+  - titulo: "Caso de estudio — evolución en el punto"
+    disposicion: fila
+    puntos: ["HR del 72–96 % (23–24 jul) a 17,5 % el 25 a las 12Z", "T2m hasta 34,5 °C; viento a 500 hPa de ~30 a ~71 kt", "Diferencia de PMSL Atlántico–punto de ~4 a ~12 hPa"]
+    figura: ["serie_evento.png"]
+    fuentes: [era5]
   - titulo: Pero… el oeste no es toda la historia
     puntos: ["Portugal y Galicia: regímenes N/NE/E", "Cataluña: tramontana", "SE: regímenes cálidos y secos del E/S", "No hay un único «viento de incendio ibérico»"]
     fuentes: [rivassoriano2013, carmo2022, purificacao2024, ipma_rcm]

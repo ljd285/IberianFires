@@ -68,3 +68,11 @@ def test_arco_escribe_netcdf_compatibles(tmp_path: Path):
 def config_area():
     from aemet_informe import config
     return config.AREA_SINOPTICA
+
+
+def test_patron_fechas_pptx():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gen", Path(__file__).resolve().parents[1] / "informe/generar_pptx.py")
+    gen = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gen)
+    assert gen._patron("m/s_{T-48}_12Z_{T-24}_{T0}", "2026-07-25") == "m/s_20260723_12Z_20260724_20260725"

@@ -45,6 +45,26 @@ def test_era5_main_llama_a_descargar(monkeypatch, tmp_path: Path):
 
     llamadas = []
     monkeypatch.setattr(era5_evento, "descargar", lambda *a: llamadas.append(a))
-    assert era5_evento.main(["--fecha", "2026-07-25", "--sinoptico", "--foehn",
+    assert era5_evento.main(["--fecha", "2026-07-25", "--sinoptico", "--foehn", "--fuente", "cds",
                              "--dias-previos", "2", "--dir", str(tmp_path)]) == 0
     assert llamadas and llamadas[0][-2:] == (True, True)
+
+
+def test_arco_escribe_netcdf_compatibles(tmp_path: Path):
+    """Un Dataset estilo ARCO (lon 0-360, lat 90->-90) produce los NetCDF que leen mapas y corte."""
+    from datetime import date
+
+    from aemet_informe import era5_arco
+
+    ds = sinteticos.arco(horas=(0, 12))
+    era5_arco.escribir_evento(ds, [date(2026, 7, 25)], (12,), config_area(), tmp_path, False,
+                              sinoptico=True, foehn=True)
+    assert mapas_sinopticos.main(["--fecha", "2026-07-25", "--dir", str(tmp_path)]) == 0
+    assert corte_foehn.main(["--fecha", "2026-07-25", "--dir", str(tmp_path)]) == 0
+    df = pd.read_csv(tmp_path / "serie_punto.csv")
+    assert len(df) == 1 and df["pmsl_punto_hpa"].between(900, 1100).all()
+
+
+def config_area():
+    from aemet_informe import config
+    return config.AREA_SINOPTICA

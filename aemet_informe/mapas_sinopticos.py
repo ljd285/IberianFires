@@ -5,7 +5,7 @@ Uso:
 
 Lee eventos/<fecha>/era5_sinoptico*.nc y escribe en esa misma carpeta:
     mapas/sinoptico_AAAAMMDD_HHZ.png   (un PNG por pasada, dos paneles)
-    serie_punto.csv                    viento 850/500, PMSL aprox. en el punto y en el Atlántico
+    serie_punto.csv                    viento 850/500, PMSL (o aprox. desde Z1000 si la fuente es el CDS) en el punto y en el Atlántico
 """
 from __future__ import annotations
 
@@ -86,8 +86,10 @@ def cargar(carpeta: Path) -> xr.Dataset:
         ds = _normalizar(xr.open_dataset(f))
         partes.append(_z1000(ds) if f.name == config.NC_Z1000 else ds)
     ds = xr.merge(partes, compat="override", join="inner")
+    ds.attrs["pmsl_aprox"] = 0
     if "z1000" in ds.data_vars and "msl" not in ds.data_vars:
         ds["msl"] = pmsl_aprox_pa(ds["z1000"])
+        ds.attrs["pmsl_aprox"] = 1
     faltan = {"z", "t", "u", "v", "msl"} - set(ds.data_vars)
     if faltan:
         raise KeyError(f"Faltan variables {sorted(faltan)}; encontradas: {list(ds.data_vars)}")
@@ -129,8 +131,8 @@ def serie_punto(ds: xr.Dataset, lat: float, lon: float, lon_atl: float) -> pd.Da
         filas[f"dir{nivel}_grados"] = dir_
     msl_p = _bilineal(ds["msl"], lat, lon).values / 100
     msl_a = _bilineal(ds["msl"], lat, lon_atl).values / 100
-    filas["pmsl_aprox_punto_hpa"] = msl_p
-    filas["pmsl_aprox_atlantico_hpa"] = msl_a
+    filas["pmsl_punto_hpa"] = msl_p
+    filas["pmsl_atlantico_hpa"] = msl_a
     filas["dif_atlantico_menos_punto_hpa"] = msl_a - msl_p
     df = pd.DataFrame(filas)
     return df.round({c: 2 for c in df.columns if c != "tiempo_utc"})
@@ -193,7 +195,8 @@ def mapa(ds: xr.Dataset, t, ruta: Path, lat: float, lon: float) -> None:
               linewidth=0.5, color="0.15", **kw)
     fig.colorbar(cf, ax=ax1, orientation="horizontal", pad=0.04, shrink=0.8,
                  label="T 850 hPa (°C)")
-    ax1.set_title("PMSL aprox. desde Z1000 (hPa), T850 (°C) y viento 850 (kt)", fontsize=11)
+    pmsl = "PMSL aprox. desde Z1000" if ds.attrs.get("pmsl_aprox") else "PMSL"
+    ax1.set_title(f"{pmsl} (hPa), T850 (°C) y viento 850 hPa (kt)", fontsize=11)
 
     # Panel derecho: Z500 + velocidad viento 500
     ax2, kw = _ejes(fig, 2, extent)

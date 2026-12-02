@@ -1,4 +1,4 @@
-"""Descarga de ERA5 para un evento.
+"""Descarga de ERA5 para un evento (por defecto de ARCO-ERA5; --fuente cds usa el CDS).
 
 Uso:
     python -m aemet_informe.era5_evento --fecha 2026-07-25 --sinoptico
@@ -151,6 +151,8 @@ def main(argv=None) -> int:
     p.add_argument("--fecha", required=True, help="AAAA-MM-DD")
     p.add_argument("--sinoptico", action="store_true",
                    help="descarga niveles 500/850 hPa y Z1000 (para aproximar la PMSL)")
+    p.add_argument("--fuente", choices=("arco", "cds"), default="arco",
+                   help="arco: ARCO-ERA5 de Google, sin cola (def.); cds: Copernicus CDS")
     p.add_argument("--foehn", action="store_true",
                    help="descarga la banda para el corte vertical Atlántico→Mediterráneo")
     p.add_argument("--horas", help="horas UTC separadas por comas (def. 0,6,12,18)")
@@ -165,9 +167,15 @@ def main(argv=None) -> int:
     date.fromisoformat(a.fecha)  # valida el formato
     if not (a.sinoptico or a.foehn):
         p.error("indica --sinoptico y/o --foehn")
-    descargar(a.fecha, config.carpeta_evento(a.fecha, a.dir),
-              config.parse_horas(a.horas), a.area, a.dias_previos, a.forzar,
-              a.sinoptico, a.foehn)
+    carpeta = config.carpeta_evento(a.fecha, a.dir)
+    horas = config.parse_horas(a.horas)
+    if a.fuente == "arco":
+        from aemet_informe import era5_arco
+        era5_arco.descargar(_dias(a.fecha, a.dias_previos), carpeta, horas, a.area,
+                            a.forzar, a.sinoptico, a.foehn)
+    else:
+        descargar(a.fecha, carpeta, horas, a.area, a.dias_previos, a.forzar,
+                  a.sinoptico, a.foehn)
     return 0
 
 

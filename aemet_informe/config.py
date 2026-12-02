@@ -26,8 +26,9 @@ EVENTOS_DIR = Path("eventos")
 # Nombres de los NetCDF que deja era5_evento.py --sinoptico
 PREFIJO_NC = "era5_sinoptico"
 NC_NIVELES = f"{PREFIJO_NC}_niveles.nc"      # z, t, u, v en 500 y 850 hPa
-# Z1000: el dataset single-levels (msl) tiene colas de horas en el CDS; se aproxima la
-# PMSL a partir del geopotencial a 1000 hPa (dataset por niveles, responde en segundos).
+NC_SUPERFICIE = f"{PREFIJO_NC}_superficie.nc"  # msl (fuente ARCO, o CDS si responde)
+# Solo vía CDS: el dataset single-levels (msl) puede tener colas de horas; entonces se pide Z1000
+# al dataset por niveles y se aproxima la PMSL (ver mapas_sinopticos.pmsl_aprox_pa).
 NC_Z1000 = f"{PREFIJO_NC}_z1000.nc"
 
 

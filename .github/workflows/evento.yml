@@ -24,17 +24,17 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: eventos/${{ inputs.fecha }}
-          key: era5-${{ inputs.fecha }}-${{ inputs.dias_previos }}-${{ github.run_id }}
-          restore-keys: era5-${{ inputs.fecha }}-${{ inputs.dias_previos }}-
-      - name: Descargar ERA5
-        timeout-minutes: 90
+          key: era5-arco-${{ inputs.fecha }}-${{ inputs.dias_previos }}-${{ github.run_id }}
+          restore-keys: era5-arco-${{ inputs.fecha }}-${{ inputs.dias_previos }}-
+      - name: Descargar ERA5 (ARCO-ERA5, sin cola)
+        timeout-minutes: 45
         run: python -m aemet_informe.era5_evento --fecha ${{ inputs.fecha }} --dias-previos ${{ inputs.dias_previos }} --sinoptico --foehn
       - name: Guardar caché de ERA5 (también si falla)
         if: always()
         uses: actions/cache/save@v4
         with:
           path: eventos/${{ inputs.fecha }}
-          key: era5-${{ inputs.fecha }}-${{ inputs.dias_previos }}-${{ github.run_id }}
+          key: era5-arco-${{ inputs.fecha }}-${{ inputs.dias_previos }}-${{ github.run_id }}
       - run: python -m aemet_informe.mapas_sinopticos --fecha ${{ inputs.fecha }}
       - run: python -m aemet_informe.corte_foehn --fecha ${{ inputs.fecha }}
       - run: python informe/generar_pptx.py --fecha ${{ inputs.fecha }}

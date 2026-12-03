@@ -1,4 +1,4 @@
-"""Descarga de ERA5 para un evento.
+"""Descarga de ERA5 para un evento (por defecto de ARCO-ERA5; --fuente cds usa el CDS).
 
 Uso:
     python -m aemet_informe.era5_evento --fecha 2026-07-25 --sinoptico
@@ -8,7 +8,7 @@ Con --foehn deja además era5_foehn_niveles.nc y era5_foehn_superficie.nc
 
 Con --sinoptico deja en eventos/<fecha>/ dos NetCDF:
     era5_sinoptico_niveles.nc     z, t, u, v en 500 y 850 hPa
-    era5_sinoptico_superficie.nc  msl (presión a nivel del mar)
+    era5_sinoptico_z1000.nc       z a 1000 hPa (con él se aproxima la PMSL)
 
 Requiere credenciales del CDS (~/.cdsapirc), ver https://cds.climate.copernicus.eu
 """
@@ -87,7 +87,9 @@ def descargar(fecha: str, carpeta: Path, horas, area, previos: int, forzar: bool
 
     carpeta.mkdir(parents=True, exist_ok=True)
     dias = _dias(fecha, previos)
-    cliente = cdsapi.Client()
+    # timeout/reintentos acotados: el valor por defecto (500 reintentos) puede colgar horas
+    def cliente():
+        return cdsapi.Client(timeout=60, retry_max=10, sleep_max=60)
 
     trabajos = []
     if foehn:  # dominio propio (banda estrecha), independiente de --area
@@ -106,22 +108,40 @@ def _trabajos_sinoptico(base: dict) -> list:
                          "u_component_of_wind", "v_component_of_wind"],
             "pressure_level": [str(n) for n in config.NIVELES],
         }),
-        (config.NC_SUPERFICIE, "reanalysis-era5-single-levels", {
+        (config.NC_Z1000, "reanalysis-era5-pressure-levels", {
             **base,
-            "variable": ["mean_sea_level_pressure"],
+            "variable": ["geopotential"],
+            "pressure_level": ["1000"],
         }),
     ]
 
 
+def _descargar_uno(cliente, nombre, dataset, peticion, carpeta: Path, forzar: bool):
+    destino = carpeta / nombre
+    if destino.exists() and not forzar:
+        print(f"[era5] ya existe {destino} (usa --forzar para rehacer)")
+        return
+    print(f"[era5] pidiendo {dataset} -> {destino}", flush=True)
+    parcial = destino.with_name(destino.name + ".part")  # nunca queda un destino a medias
+    cliente().retrieve(dataset, peticion, str(parcial))
+    parcial.replace(destino)
+    _descomprimir_si_zip(destino)
+    print(f"[era5] ok {destino}", flush=True)
+
+
 def _ejecutar(cliente, trabajos, carpeta: Path, forzar: bool):
-    for nombre, dataset, peticion in trabajos:
-        destino = carpeta / nombre
-        if destino.exists() and not forzar:
-            print(f"[era5] ya existe {destino} (usa --forzar para rehacer)")
-            continue
-        print(f"[era5] descargando {dataset} -> {destino}")
-        cliente.retrieve(dataset, peticion, str(destino))
-        _descomprimir_si_zip(destino)
+    """Lanza todas las peticiones a la vez (la cola del CDS es lo lento).
+    Las que terminan se conservan aunque otra falle; al final se informa de los fallos."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=max(1, len(trabajos))) as ex:
+        futuros = {ex.submit(_descargar_uno, cliente, *t, carpeta, forzar): t[0] for t in trabajos}
+    fallos = []
+    for f, nombre in futuros.items():
+        if f.exception():
+            fallos.append(f"{nombre}: {f.exception()}")
+    if fallos:
+        raise SystemExit("[era5] fallaron: " + "; ".join(fallos))
     print(f"[era5] listo: {carpeta}")
 
 
@@ -130,7 +150,9 @@ def main(argv=None) -> int:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--fecha", required=True, help="AAAA-MM-DD")
     p.add_argument("--sinoptico", action="store_true",
-                   help="descarga niveles 500/850 hPa y presión a nivel del mar")
+                   help="descarga niveles 500/850 hPa y Z1000 (para aproximar la PMSL)")
+    p.add_argument("--fuente", choices=("arco", "cds"), default="arco",
+                   help="arco: ARCO-ERA5 de Google, sin cola (def.); cds: Copernicus CDS")
     p.add_argument("--foehn", action="store_true",
                    help="descarga la banda para el corte vertical Atlántico→Mediterráneo")
     p.add_argument("--horas", help="horas UTC separadas por comas (def. 0,6,12,18)")
@@ -145,9 +167,15 @@ def main(argv=None) -> int:
     date.fromisoformat(a.fecha)  # valida el formato
     if not (a.sinoptico or a.foehn):
         p.error("indica --sinoptico y/o --foehn")
-    descargar(a.fecha, config.carpeta_evento(a.fecha, a.dir),
-              config.parse_horas(a.horas), a.area, a.dias_previos, a.forzar,
-              a.sinoptico, a.foehn)
+    carpeta = config.carpeta_evento(a.fecha, a.dir)
+    horas = config.parse_horas(a.horas)
+    if a.fuente == "arco":
+        from aemet_informe import era5_arco
+        era5_arco.descargar(_dias(a.fecha, a.dias_previos), carpeta, horas, a.area,
+                            a.forzar, a.sinoptico, a.foehn)
+    else:
+        descargar(a.fecha, carpeta, horas, a.area, a.dias_previos, a.forzar,
+                  a.sinoptico, a.foehn)
     return 0
 
 

@@ -8,6 +8,7 @@ Las figuras que no existan se sustituyen por un recuadro «pendiente de datos».
 from __future__ import annotations
 
 import argparse
+from datetime import date, timedelta
 from pathlib import Path
 
 import yaml
@@ -16,7 +17,7 @@ from pptx.dml.color import RGBColor
 from pptx.util import Emu, Inches, Pt
 
 RAIZ = Path(__file__).resolve().parents[1]
-NIVELES = {"oficial": "Oficial", "cientifica": "Científica", "operativa": "Operativa"}
+NIVELES = {"oficial": "Official", "cientifica": "Scientific", "operativa": "Operational"}
 AZUL, GRIS = RGBColor(0x1F, 0x3A, 0x5F), RGBColor(0x59, 0x59, 0x59)
 
 
@@ -33,19 +34,39 @@ def _texto(slide, x, y, w, h, lineas, tam, color=None, negrita=False, viñeta=Fa
     return tf
 
 
-def _figuras(carpeta: Path, patrones) -> list[Path]:
+def _patron(pat: str, fecha: str) -> str:
+    """{T0}, {T-24}, {T-48} -> AAAAMMDD del día del evento y de 1 y 2 días antes."""
+    d0 = date.fromisoformat(fecha)
+    for h in (0, 24, 48):
+        marca = "{T0}" if h == 0 else f"{{T-{h}}}"
+        pat = pat.replace(marca, (d0 - timedelta(hours=h)).strftime("%Y%m%d"))
+    return pat
+
+
+def _figuras(carpeta: Path, patrones, fecha: str) -> list[Path]:
     out = []
     for pat in patrones or []:
-        out += sorted(carpeta.glob(pat))[:1]
+        out += sorted(carpeta.glob(_patron(pat, fecha)))[:1]
     return out
 
 
+def _corto(r: dict) -> str:
+    """Cita corta: campo `corto`, o primer apellido (+ et al.) y año."""
+    if r.get("corto"):
+        return r["corto"]
+    autor = r["autor"]
+    if "," in autor or "et al" in autor:
+        autor = autor.split(",")[0].replace(" et al.", "").strip() + " et al."
+    return f"{autor}, {r['año']}" if r.get("año") else autor
+
+
+def _estado(r: dict) -> str:
+    return {True: "", "parcial": " [PARTLY VERIFIED]"}.get(r.get("verificada"), " [NOT VERIFIED]")
+
+
 def _pie(fuentes, refs) -> str:
-    nombres = []
-    for i in fuentes:
-        r = refs.get(i)
-        nombres.append(f"{r['autor']}{', ' + str(r['año']) if r.get('año') else ''}" if r else f"[{i}?]")
-    return "Fuentes: " + "; ".join(nombres) if nombres else ""
+    nombres = [_corto(refs[i]) if i in refs else f"[{i}?]" for i in fuentes]
+    return "Sources: " + "; ".join(nombres) if nombres else ""
 
 
 def construir(fecha: str, salida: Path) -> None:
@@ -66,35 +87,45 @@ def construir(fecha: str, salida: Path) -> None:
     for d in contenido["diapositivas"]:
         s = prs.slides.add_slide(vacia)
         _texto(s, Inches(0.5), Inches(0.3), W - Inches(1), Inches(1), [d["titulo"]], 28, AZUL, True)
-        figs = _figuras(evento, d.get("figura"))
         quiere_fig = bool(d.get("figura"))
-        ancho_txt = Inches(4.6) if quiere_fig else W - Inches(1)
-        _texto(s, Inches(0.5), Inches(1.4), ancho_txt, Inches(5), d["puntos"], 18, viñeta=True)
+        fila = d.get("disposicion") == "fila"  # figuras en horizontal bajo el texto
+        if quiere_fig and fila:
+            _texto(s, Inches(0.5), Inches(1.2), W - Inches(1), Inches(1.2), d["puntos"], 16, viñeta=True)
+        else:
+            ancho_txt = Inches(4.6) if quiere_fig else W - Inches(1)
+            _texto(s, Inches(0.5), Inches(1.4), ancho_txt, Inches(5), d["puntos"], 18 if quiere_fig else 22, viñeta=True)
         if quiere_fig:
-            x0, ancho = Inches(5.3), W - Inches(5.8)
-            alto = Inches(5.2) / max(1, len(d["figura"]))
+            n = len(d["figura"])
+            if fila:
+                x_ini, y_ini, ancho_tot, alto_tot = Inches(0.4), Inches(2.5), W - Inches(0.8), Inches(4.1)
+            else:
+                x_ini, y_ini, ancho_tot, alto_tot = Inches(5.3), Inches(1.4), W - Inches(5.8), Inches(5.2)
             for k, patron in enumerate(d["figura"]):
-                y = Inches(1.4) + alto * k
-                f = _figuras(evento, [patron])
+                if fila:
+                    x, y, ancho, alto = x_ini + ancho_tot / n * k, y_ini, ancho_tot / n - Inches(0.1), alto_tot
+                else:
+                    alto = alto_tot / n
+                    x, y, ancho = x_ini, y_ini + alto * k, ancho_tot
+                f = _figuras(evento, [patron], fecha)
                 if f:
-                    pic = s.shapes.add_picture(str(f[0]), x0, y)
+                    pic = s.shapes.add_picture(str(f[0]), x, y)
                     r = min(ancho / pic.width, (alto - Inches(0.1)) / pic.height)
                     pic.width, pic.height = Emu(int(pic.width * r)), Emu(int(pic.height * r))
                 else:
-                    _texto(s, x0, y, ancho, alto, [f"[pendiente de datos: {patron}]"], 14, GRIS)
+                    _texto(s, x, y, ancho, alto, [f"[figure not available: {patron}]"], 14, GRIS)
         pie = _pie(d.get("fuentes", []), refs)
         if pie:
             _texto(s, Inches(0.5), H - Inches(0.8), W - Inches(1), Inches(0.6), [pie], 11, GRIS)
         s.notes_slide.notes_text_frame.text = "\n".join(
+            ([d["notas"]] if d.get("notas") else []) + [
             f"- {refs[i]['titulo']} ({NIVELES.get(refs[i]['nivel'])})"
-            f"{'' if refs[i].get('verificada') else ' [SIN VERIFICAR]'}"
-            for i in d.get("fuentes", []) if i in refs)
+            f"{_estado(refs[i])}"
+            for i in d.get("fuentes", []) if i in refs])
 
     s = prs.slides.add_slide(vacia)  # fuentes, de oficial a operativa
-    _texto(s, Inches(0.5), Inches(0.3), W - Inches(1), Inches(1), ["Fuentes"], 28, AZUL, True)
+    _texto(s, Inches(0.5), Inches(0.3), W - Inches(1), Inches(1), ["Sources"], 28, AZUL, True)
     orden = list(NIVELES)
-    lineas = [f"[{NIVELES[r['nivel']]}] {r['autor']}"
-              f"{', ' + str(r['año']) if r.get('año') else ''} — {r['titulo']}"
+    lineas = [f"[{NIVELES[r['nivel']]}] {_corto(r)} — {r['titulo']}{_estado(r)}"
               for r in sorted(fuentes, key=lambda r: (orden.index(r["nivel"]), -r.get("prioridad", 0)))]
     _texto(s, Inches(0.5), Inches(1.3), W - Inches(1), Inches(5.8), lineas, 11)
 

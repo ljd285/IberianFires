@@ -5,7 +5,7 @@ Uso:
 
 Lee eventos/<fecha>/era5_sinoptico*.nc y escribe en esa misma carpeta:
     mapas/sinoptico_AAAAMMDD_HHZ.png   (un PNG por pasada, dos paneles)
-    serie_punto.csv                    viento 850/500, MSLP en el punto y en el Atlántico
+    serie_punto.csv                    viento 850/500, PMSL (o aprox. desde Z1000 si la fuente es el CDS) en el punto y en el Atlántico
 """
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ from aemet_informe import config  # noqa: E402
 
 MS_A_KT = 1.943844
 G = 9.80665
+R_AIRE, T0 = 287.05, 288.15   # PMSL aprox. = 1000 hPa * exp(Z1000_geopotencial / (R*T0))
 
 # Nombres alternativos que aparecen según versión del CDS / cfgrib
 ALIAS_COORDS = {
@@ -59,14 +60,36 @@ def _normalizar(ds: xr.Dataset) -> xr.Dataset:
     return ds
 
 
+def _z1000(ds: xr.Dataset) -> xr.Dataset:
+    """Fichero z1000: deja una variable 'z1000' (m2/s2) sin dimensión de nivel."""
+    z = ds["z"]
+    if "level" in z.dims:
+        z = z.sel(level=1000, drop=True)
+    elif "level" in z.coords:
+        z = z.drop_vars("level")
+    return z.to_dataset(name="z1000")
+
+
+def pmsl_aprox_pa(z1000):
+    """PMSL aproximada (Pa) desde el geopotencial a 1000 hPa (m2/s2), atmósfera isoterma T0."""
+    return 100000.0 * np.exp(z1000 / (R_AIRE * T0))
+
+
 def cargar(carpeta: Path) -> xr.Dataset:
     ficheros = sorted(carpeta.glob(f"{config.PREFIJO_NC}*.nc"))
     if not ficheros:
         raise FileNotFoundError(
             f"No hay {config.PREFIJO_NC}*.nc en {carpeta}. "
             "Ejecuta antes: python -m aemet_informe.era5_evento --fecha ... --sinoptico")
-    partes = [_normalizar(xr.open_dataset(f)) for f in ficheros]
+    partes = []
+    for f in ficheros:
+        ds = _normalizar(xr.open_dataset(f))
+        partes.append(_z1000(ds) if f.name == config.NC_Z1000 else ds)
     ds = xr.merge(partes, compat="override", join="inner")
+    ds.attrs["pmsl_aprox"] = 0
+    if "z1000" in ds.data_vars and "msl" not in ds.data_vars:
+        ds["msl"] = pmsl_aprox_pa(ds["z1000"])
+        ds.attrs["pmsl_aprox"] = 1
     faltan = {"z", "t", "u", "v", "msl"} - set(ds.data_vars)
     if faltan:
         raise KeyError(f"Faltan variables {sorted(faltan)}; encontradas: {list(ds.data_vars)}")
@@ -108,8 +131,8 @@ def serie_punto(ds: xr.Dataset, lat: float, lon: float, lon_atl: float) -> pd.Da
         filas[f"dir{nivel}_grados"] = dir_
     msl_p = _bilineal(ds["msl"], lat, lon).values / 100
     msl_a = _bilineal(ds["msl"], lat, lon_atl).values / 100
-    filas["mslp_punto_hpa"] = msl_p
-    filas["mslp_atlantico_hpa"] = msl_a
+    filas["pmsl_punto_hpa"] = msl_p
+    filas["pmsl_atlantico_hpa"] = msl_a
     filas["dif_atlantico_menos_punto_hpa"] = msl_a - msl_p
     df = pd.DataFrame(filas)
     return df.round({c: 2 for c in df.columns if c != "tiempo_utc"})
@@ -134,8 +157,8 @@ def _ejes(fig, n, extent):
         ax.set_ylim(extent[2], extent[3])
         ax.set_aspect(1 / np.cos(np.radians(np.mean(extent[2:]))))
         ax.grid(True, linewidth=0.3, color="gray", alpha=0.6)
-        ax.set_xlabel("Longitud (°)")
-        ax.set_ylabel("Latitud (°)")
+        ax.set_xlabel(config.t("lon"))
+        ax.set_ylabel(config.t("lat"))
         return ax, {}
 
 
@@ -171,8 +194,9 @@ def mapa(ds: xr.Dataset, t, ruta: Path, lat: float, lon: float) -> None:
     ax1.barbs(lons[sl], lats[sl], u850[sl, sl], v850[sl, sl], length=5.2,
               linewidth=0.5, color="0.15", **kw)
     fig.colorbar(cf, ax=ax1, orientation="horizontal", pad=0.04, shrink=0.8,
-                 label="T 850 hPa (°C)")
-    ax1.set_title("PMSL (hPa), T850 (°C) y viento 850 hPa (kt)", fontsize=11)
+                 label=config.t("t850"))
+    pmsl = config.t("pmsl_aprox" if ds.attrs.get("pmsl_aprox") else "pmsl")
+    ax1.set_title(config.t("mapa1", pmsl=pmsl), fontsize=11)
 
     # Panel derecho: Z500 + velocidad viento 500
     ax2, kw = _ejes(fig, 2, extent)
@@ -183,8 +207,8 @@ def mapa(ds: xr.Dataset, t, ruta: Path, lat: float, lon: float) -> None:
                       colors="k", linewidths=0.9, **kw)
     ax2.clabel(cs2, fmt="%d", fontsize=7)
     fig.colorbar(cf2, ax=ax2, orientation="horizontal", pad=0.04, shrink=0.8,
-                 label="Velocidad del viento 500 hPa (kt)")
-    ax2.set_title("Z500 (dam) y viento 500 hPa (kt)", fontsize=11)
+                 label=config.t("cb500"))
+    ax2.set_title(config.t("mapa2"), fontsize=11)
 
     for ax in (ax1, ax2):  # punto de estudio
         ax.plot(lon, lat, marker="*", color="magenta", markersize=16,
@@ -208,7 +232,9 @@ def main(argv=None) -> int:
     p.add_argument("--dir", help="carpeta del evento (def. eventos/<fecha>)")
     p.add_argument("--lat", type=float, default=config.PUNTO_LAT)
     p.add_argument("--lon", type=float, default=config.PUNTO_LON)
+    p.add_argument("--lang", choices=("en", "es"), default="en", help="idioma de las figuras")
     a = p.parse_args(argv)
+    config.set_idioma(a.lang)
 
     carpeta = config.carpeta_evento(a.fecha, a.dir)
     horas = config.parse_horas(a.horas)

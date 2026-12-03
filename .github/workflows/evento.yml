@@ -9,7 +9,7 @@ on:
 jobs:
   evento:
     runs-on: ubuntu-latest
-    timeout-minutes: 180   # el CDS puede tardar en cola
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,14 +19,25 @@ jobs:
         run: |
           printf 'url: https://cds.climate.copernicus.eu/api\nkey: %s\n' "$CDSAPI_KEY" > ~/.cdsapirc
         env: {CDSAPI_KEY: "${{ secrets.CDSAPI_KEY }}"}
-      - name: Caché de ERA5
-        uses: actions/cache@v4
+      - name: Restaurar caché de ERA5
+        id: cache
+        uses: actions/cache/restore@v4
         with:
           path: eventos/${{ inputs.fecha }}
-          key: era5-${{ inputs.fecha }}-${{ inputs.dias_previos }}
-      - run: python -m aemet_informe.era5_evento --fecha ${{ inputs.fecha }} --dias-previos ${{ inputs.dias_previos }} --sinoptico --foehn
+          key: era5-arco-${{ inputs.fecha }}-${{ inputs.dias_previos }}-${{ github.run_id }}
+          restore-keys: era5-arco-${{ inputs.fecha }}-${{ inputs.dias_previos }}-
+      - name: Descargar ERA5 (ARCO-ERA5, sin cola)
+        timeout-minutes: 45
+        run: python -m aemet_informe.era5_evento --fecha ${{ inputs.fecha }} --dias-previos ${{ inputs.dias_previos }} --sinoptico --foehn
+      - name: Guardar caché de ERA5 (también si falla)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: eventos/${{ inputs.fecha }}
+          key: era5-arco-${{ inputs.fecha }}-${{ inputs.dias_previos }}-${{ github.run_id }}
       - run: python -m aemet_informe.mapas_sinopticos --fecha ${{ inputs.fecha }}
       - run: python -m aemet_informe.corte_foehn --fecha ${{ inputs.fecha }}
+      - run: python -m aemet_informe.serie_evento --fecha ${{ inputs.fecha }}
       - run: python informe/generar_pptx.py --fecha ${{ inputs.fecha }}
       - uses: actions/upload-artifact@v4
         with:
@@ -35,3 +46,4 @@ jobs:
             informe/salida/iberianfires.pptx
             eventos/${{ inputs.fecha }}/**/*.png
             eventos/${{ inputs.fecha }}/*.csv
+            eventos/${{ inputs.fecha }}/*.png

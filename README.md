@@ -16,7 +16,8 @@ python informe/generar_pptx.py --fecha 2026-07-25
 Salida en `eventos/<fecha>/`: `mapas/sinoptico_*.png`, `cortes/foehn_*.png`,
 `serie_punto.csv`, `serie_superficie.csv`. La presentación queda en `informe/salida/iberianfires.pptx`.
 Opciones útiles: `--dias-previos N` (era5_evento), `--dir` para otra carpeta, `--lat/--lon`.
-`cartopy` es opcional (costas y fronteras).
+`cartopy` es opcional (costas y fronteras). Las figuras salen en inglés; `--lang es` las saca en español.
+El texto de las diapositivas está en `informe/diapositivas.yml` (inglés).
 
 ## Contenido
 - `aemet_informe/` — descarga ERA5 (`era5_arco.py`: copia pública de Google, por defecto; `era5_evento.py --fuente cds`: Copernicus CDS), mapas sinópticos y corte vertical Föhn (θ, |V|, orografía, T2m/HR/V10).

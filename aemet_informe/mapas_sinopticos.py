@@ -157,8 +157,8 @@ def _ejes(fig, n, extent):
         ax.set_ylim(extent[2], extent[3])
         ax.set_aspect(1 / np.cos(np.radians(np.mean(extent[2:]))))
         ax.grid(True, linewidth=0.3, color="gray", alpha=0.6)
-        ax.set_xlabel("Longitud (°)")
-        ax.set_ylabel("Latitud (°)")
+        ax.set_xlabel(config.t("lon"))
+        ax.set_ylabel(config.t("lat"))
         return ax, {}
 
 
@@ -194,9 +194,9 @@ def mapa(ds: xr.Dataset, t, ruta: Path, lat: float, lon: float) -> None:
     ax1.barbs(lons[sl], lats[sl], u850[sl, sl], v850[sl, sl], length=5.2,
               linewidth=0.5, color="0.15", **kw)
     fig.colorbar(cf, ax=ax1, orientation="horizontal", pad=0.04, shrink=0.8,
-                 label="T 850 hPa (°C)")
-    pmsl = "PMSL aprox. desde Z1000" if ds.attrs.get("pmsl_aprox") else "PMSL"
-    ax1.set_title(f"{pmsl} (hPa), T850 (°C) y viento 850 hPa (kt)", fontsize=11)
+                 label=config.t("t850"))
+    pmsl = config.t("pmsl_aprox" if ds.attrs.get("pmsl_aprox") else "pmsl")
+    ax1.set_title(config.t("mapa1", pmsl=pmsl), fontsize=11)
 
     # Panel derecho: Z500 + velocidad viento 500
     ax2, kw = _ejes(fig, 2, extent)
@@ -207,8 +207,8 @@ def mapa(ds: xr.Dataset, t, ruta: Path, lat: float, lon: float) -> None:
                       colors="k", linewidths=0.9, **kw)
     ax2.clabel(cs2, fmt="%d", fontsize=7)
     fig.colorbar(cf2, ax=ax2, orientation="horizontal", pad=0.04, shrink=0.8,
-                 label="Velocidad del viento 500 hPa (kt)")
-    ax2.set_title("Z500 (dam) y viento 500 hPa (kt)", fontsize=11)
+                 label=config.t("cb500"))
+    ax2.set_title(config.t("mapa2"), fontsize=11)
 
     for ax in (ax1, ax2):  # punto de estudio
         ax.plot(lon, lat, marker="*", color="magenta", markersize=16,
@@ -232,7 +232,9 @@ def main(argv=None) -> int:
     p.add_argument("--dir", help="carpeta del evento (def. eventos/<fecha>)")
     p.add_argument("--lat", type=float, default=config.PUNTO_LAT)
     p.add_argument("--lon", type=float, default=config.PUNTO_LON)
+    p.add_argument("--lang", choices=("en", "es"), default="en", help="idioma de las figuras")
     a = p.parse_args(argv)
+    config.set_idioma(a.lang)
 
     carpeta = config.carpeta_evento(a.fecha, a.dir)
     horas = config.parse_horas(a.horas)

@@ -48,3 +48,44 @@ def parse_horas(texto: str | None) -> tuple[int, ...]:
     if not horas or any(h < 0 or h > 23 for h in horas):
         raise ValueError(f"--horas no válido: {texto!r}")
     return horas
+
+
+# --- Idioma de los textos de las figuras (por defecto inglés; --lang es en cada CLI) ---
+IDIOMA = "en"
+TEXTOS = {
+    "en": {
+        "lon": "Longitude (°)", "lat": "Latitude (°)",
+        "t850": "T 850 hPa (°C)", "pmsl": "MSLP", "pmsl_aprox": "MSLP approx. from Z1000",
+        "mapa1": "{pmsl} (hPa), T850 (°C) and wind at 850 hPa (kt)",
+        "cb500": "Wind speed at 500 hPa (kt)", "mapa2": "Z500 (dam) and wind at 500 hPa (kt)",
+        "presion": "Pressure (hPa)",
+        "corte_t": "θ (K, contours) and wind speed (kt, colour)",
+        "hr": "RH (%)", "hr_v10": "RH (%) · V10 (kt)",
+        "corte_sup": "ERA5 · W–E section at {lat:.2f}°N · {ts:%Y-%m-%d %H:%M} UTC · magenta line: {punto}",
+        "viento": "Wind (kt)", "dif": "MSLP Atlantic − point (hPa)",
+        "serie_sup": "ERA5 · {punto} · evolution until {fecha}",
+    },
+    "es": {
+        "lon": "Longitud (°)", "lat": "Latitud (°)",
+        "t850": "T 850 hPa (°C)", "pmsl": "PMSL", "pmsl_aprox": "PMSL aprox. desde Z1000",
+        "mapa1": "{pmsl} (hPa), T850 (°C) y viento 850 hPa (kt)",
+        "cb500": "Velocidad del viento 500 hPa (kt)", "mapa2": "Z500 (dam) y viento 500 hPa (kt)",
+        "presion": "Presión (hPa)",
+        "corte_t": "θ (K, isolíneas) y velocidad del viento (kt, color)",
+        "hr": "HR (%)", "hr_v10": "HR (%) · V10 (kt)",
+        "corte_sup": "ERA5 · corte W–E a {lat:.2f}°N · {ts:%Y-%m-%d %H:%M} UTC · línea magenta: {punto}",
+        "viento": "Viento (kt)", "dif": "PMSL Atlántico − punto (hPa)",
+        "serie_sup": "ERA5 · {punto} · evolución hasta {fecha}",
+    },
+}
+
+
+def set_idioma(lang: str) -> None:
+    global IDIOMA
+    if lang not in TEXTOS:
+        raise ValueError(f"idioma no válido: {lang!r}")
+    IDIOMA = lang
+
+
+def t(clave: str, **kw) -> str:
+    return TEXTOS[IDIOMA][clave].format(**kw) if kw else TEXTOS[IDIOMA][clave]

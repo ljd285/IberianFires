@@ -19,6 +19,7 @@ fuentes:
     nivel: oficial
     titulo: European Forest Fire Information System (EFFIS)
     autor: Copernicus
+    corto: EFFIS (Copernicus)
     url: https://forest-fire.emergency.copernicus.eu/
     diapositivas: [1, 3, 8]
     nota: Comparación España–Portugal, perímetros, FWI, área quemada.
@@ -144,6 +145,7 @@ fuentes:
     nivel: cientifica
     titulo: High-resolution projections of future FWI conditions for Portugal according to CMIP6 future climate scenarios
     autor: por identificar
+    corto: Portugal FWI projections (CMIP6), 2024
     año: 2024
     revista: Theoretical and Applied Climatology
     doi: 10.1007/s00704-024-05142-y
@@ -179,6 +181,7 @@ fuentes:
     nivel: cientifica
     titulo: Environmental drivers of burned area and fire severity in the 2025 extreme fire season in NW Iberia
     autor: por identificar
+    corto: NW Iberia 2025 fire season study, 2026
     año: 2026
     revista: Fire Ecology (prefijo s42408; por confirmar)
     doi: null          # probable 10.1186/s42408-026-00465-9 (a partir de la URL); comprobar

@@ -17,7 +17,7 @@ from pptx.dml.color import RGBColor
 from pptx.util import Emu, Inches, Pt
 
 RAIZ = Path(__file__).resolve().parents[1]
-NIVELES = {"oficial": "Oficial", "cientifica": "Científica", "operativa": "Operativa"}
+NIVELES = {"oficial": "Official", "cientifica": "Scientific", "operativa": "Operational"}
 AZUL, GRIS = RGBColor(0x1F, 0x3A, 0x5F), RGBColor(0x59, 0x59, 0x59)
 
 
@@ -61,12 +61,12 @@ def _corto(r: dict) -> str:
 
 
 def _estado(r: dict) -> str:
-    return {True: "", "parcial": " [VERIFICACIÓN PARCIAL]"}.get(r.get("verificada"), " [SIN VERIFICAR]")
+    return {True: "", "parcial": " [PARTLY VERIFIED]"}.get(r.get("verificada"), " [NOT VERIFIED]")
 
 
 def _pie(fuentes, refs) -> str:
     nombres = [_corto(refs[i]) if i in refs else f"[{i}?]" for i in fuentes]
-    return "Fuentes: " + "; ".join(nombres) if nombres else ""
+    return "Sources: " + "; ".join(nombres) if nombres else ""
 
 
 def construir(fecha: str, salida: Path) -> None:
@@ -93,7 +93,7 @@ def construir(fecha: str, salida: Path) -> None:
             _texto(s, Inches(0.5), Inches(1.2), W - Inches(1), Inches(1.2), d["puntos"], 16, viñeta=True)
         else:
             ancho_txt = Inches(4.6) if quiere_fig else W - Inches(1)
-            _texto(s, Inches(0.5), Inches(1.4), ancho_txt, Inches(5), d["puntos"], 18, viñeta=True)
+            _texto(s, Inches(0.5), Inches(1.4), ancho_txt, Inches(5), d["puntos"], 18 if quiere_fig else 22, viñeta=True)
         if quiere_fig:
             n = len(d["figura"])
             if fila:
@@ -112,17 +112,18 @@ def construir(fecha: str, salida: Path) -> None:
                     r = min(ancho / pic.width, (alto - Inches(0.1)) / pic.height)
                     pic.width, pic.height = Emu(int(pic.width * r)), Emu(int(pic.height * r))
                 else:
-                    _texto(s, x, y, ancho, alto, [f"[pendiente de datos: {patron}]"], 14, GRIS)
+                    _texto(s, x, y, ancho, alto, [f"[figure not available: {patron}]"], 14, GRIS)
         pie = _pie(d.get("fuentes", []), refs)
         if pie:
             _texto(s, Inches(0.5), H - Inches(0.8), W - Inches(1), Inches(0.6), [pie], 11, GRIS)
         s.notes_slide.notes_text_frame.text = "\n".join(
+            ([d["notas"]] if d.get("notas") else []) + [
             f"- {refs[i]['titulo']} ({NIVELES.get(refs[i]['nivel'])})"
             f"{_estado(refs[i])}"
-            for i in d.get("fuentes", []) if i in refs)
+            for i in d.get("fuentes", []) if i in refs])
 
     s = prs.slides.add_slide(vacia)  # fuentes, de oficial a operativa
-    _texto(s, Inches(0.5), Inches(0.3), W - Inches(1), Inches(1), ["Fuentes"], 28, AZUL, True)
+    _texto(s, Inches(0.5), Inches(0.3), W - Inches(1), Inches(1), ["Sources"], 28, AZUL, True)
     orden = list(NIVELES)
     lineas = [f"[{NIVELES[r['nivel']]}] {_corto(r)} — {r['titulo']}{_estado(r)}"
               for r in sorted(fuentes, key=lambda r: (orden.index(r["nivel"]), -r.get("prioridad", 0)))]

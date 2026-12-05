@@ -65,7 +65,15 @@ diapositivas:
       - "West-east section: air comes down on the Mediterranean side, warm and dry"
     figura: ["mapas/sinoptico_{T0}_12Z.png", "cortes/foehn_{T0}_12Z.png"]
     fuentes: [era5, millan1998]
-    notas: "TO ADD: fire perimeter and start time (EFFIS)."
+  - titulo: "The fire: Nules, 25 July 2026"
+    puntos:
+      - "Start: 09:09 local time on 25 July"
+      - "Burned area: about 9,200 ha (EFFIS, last update 26 July)"
+      - "The reference point, Vall d'Uixó, is just south of the perimeter"
+      - "Land cover inside: mostly sclerophyllous (36%) and conifer (29%)"
+    figura: [effis_perimetro.png]
+    fuentes: [effis]
+    notas: "Numbers come from effis_resumen.json (run aemet_informe.effis). The perimeter can change with later EFFIS updates."
   - titulo: "Three days before: 23, 24 and 25 July (12 UTC)"
     disposicion: fila
     puntos:

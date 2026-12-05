@@ -38,6 +38,7 @@ jobs:
       - run: python -m aemet_informe.mapas_sinopticos --fecha ${{ inputs.fecha }}
       - run: python -m aemet_informe.corte_foehn --fecha ${{ inputs.fecha }}
       - run: python -m aemet_informe.serie_evento --fecha ${{ inputs.fecha }}
+      - run: python -m aemet_informe.effis --fecha ${{ inputs.fecha }}
       - run: python informe/generar_pptx.py --fecha ${{ inputs.fecha }}
       - uses: actions/upload-artifact@v4
         with:

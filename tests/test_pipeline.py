@@ -102,3 +102,27 @@ def test_comprobar_compara_titulos():
     assert comp.parecido("Exploring the atmospheric conditions increasing fire danger in the Iberian Peninsula",
                          "Exploring the atmospheric conditions increasing fire danger in the Iberian Peninsula.") > 0.95
     assert comp.parecido("Millán 1998 fire", "Calheiros recent evolution of burnt areas") < 0.5
+
+
+def test_effis(tmp_path: Path):
+    from aemet_informe import effis
+
+    ring = [[-0.30, 39.83], [-0.20, 39.83], [-0.20, 39.95], [-0.30, 39.95], [-0.30, 39.83]]
+    grande = {"id": 1, "commune": "Nules", "province": "Castellón", "area_ha": 9222,
+              "firedate": "2026-07-25T09:09:00+02:00", "lastupdate": "2026-07-26T08:55:00+02:00",
+              "bbox": [-0.30, 39.83, -0.20, 39.95],
+              "shape": {"type": "MultiPolygon", "coordinates": [[ring]]}}
+    lejos = {**grande, "id": 2, "area_ha": 50000, "bbox": [-4.0, 40.0, -3.9, 40.1]}
+
+    class R:
+        def __init__(self, d): self.d = d
+        def raise_for_status(self): pass
+        def json(self): return {"results": self.d, "next": None}
+
+    class Ses:
+        def get(self, url, params=None, timeout=None): return R([grande, lejos])
+
+    f, otros = effis.buscar("2026-07-25", 39.82, -0.23, Ses())   # punto 0,01° fuera de la caja
+    assert f["id"] == 1 and [o["id"] for o in otros] == [2]
+    effis.figura(f, tmp_path / "p.png", 39.82, -0.23)
+    assert (tmp_path / "p.png").stat().st_size > 1000

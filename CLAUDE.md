@@ -64,7 +64,10 @@ Copiar `events/vall_duixo_2026.yaml`, cambiar los datos y lanzar con `--evento <
 
 ## Próximas tareas
 
-1. `sources/siar.py`: autenticación, estaciones y descarga horaria/diaria 24/07–05/08/2026 (Vall d'Uixó, Onda, Segorbe) con códigos de validación; crudo en `data/raw/siar/`, normalizado en UTC en `data/processed/`. Tests con fixtures y de conversión horaria.
+1. *(Código hecho, sin probar contra la API real)* `aemet_informe/sources/siar.py`: autenticación, estaciones y descarga horaria/diaria 24/07–05/08/2026 (Vall d'Uixó, Onda, Segorbe) con códigos de validación; crudo en `data/raw/siar/`, normalizado en UTC en `data/processed/`. Tests con fixtures y de conversión horaria.
 2. Panel T/HR/viento de las tres estaciones para el 25/07.
 3. Climatología de poniente desde 1999, perfiles AEMET, FWI y perímetro.
 4. Verificar `refs/fuentes.yml` y validar en test que los ids de `diapositivas.yml` existen.
+
+## Estado de SiAR
+El cliente y la normalización están implementados y probados con respuestas sintéticas. Pendiente con credenciales reales: (1) rellenar `codigo` de las estaciones en el YAML (`--listar-estaciones`); (2) confirmar nombres de campo (`siar.COLUMNAS`), unidad del viento y huso horario con `diagnostico_hora_radiacion`; (3) ejecutar la descarga 24/07–05/08.

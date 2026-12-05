@@ -3,3 +3,5 @@ eventos/
 *.nc
 .env
 .venv/
+data/raw/
+data/processed/

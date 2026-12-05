@@ -6,5 +6,6 @@ matplotlib
 cdsapi
 python-pptx
 pyyaml
+requests
 # opcional: costas y fronteras en los mapas
 # cartopy

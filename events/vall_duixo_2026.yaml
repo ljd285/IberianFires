@@ -1,0 +1,50 @@
+# Incendio de la Vall d'Uixó (Castellón). Fuente única de datos del evento:
+# el código lee este fichero (aemet_informe/config.py); no repetir estos valores en el código.
+# `null` = dato aún por verificar; no se inventan códigos ni coordenadas.
+id: vall_duixo_2026
+nombre: Incendio de la Vall d'Uixó
+region: Castellón (Comunitat Valenciana)
+
+fechas:               # AAAA-MM-DD
+  inicio: 2026-07-25
+  controlado: 2026-08-04
+  extinguido: 2026-09-02
+poniente_dia: 2026-07-25     # día de referencia de los mapas/cortes (nombre de eventos/<fecha>)
+hectareas: 9599
+
+# Punto de referencia de mapas y cortes (casco urbano de la Vall d'Uixó).
+punto:
+  nombre: Vall d'Uixó
+  lat: 39.82
+  lon: -0.23
+ignicion: null        # TODO: lat/lon del punto de ignición según el perímetro oficial
+
+sinoptico:
+  area: [55.0, -30.0, 25.0, 10.0]   # N, W, S, E
+  niveles_hpa: [500, 850]
+  horas_utc: [0, 6, 12, 18]
+
+foehn:                # corte vertical Atlántico -> Mediterráneo
+  semibanda_lat: 1.0  # el área es lat del punto ± semibanda_lat
+  oeste: -12.0
+  este: 3.0
+  lon_atlantico: -9.0 # longitud de referencia sobre el Atlántico
+  niveles_hpa: [1000, 975, 950, 925, 900, 850, 800, 750, 700, 600, 500]
+
+# Zona de interés para recortes de estaciones y mapas de detalle (N, W, S, E).
+bbox: null            # TODO
+
+estaciones:
+  siar:               # códigos SiAR (`Codigo` de /Info/ESTACIONES): rellenar al listar estaciones
+    - {id: vall_duixo, nombre: "Vall d'Uixó (IVIA)", codigo: null, rol: sotavento,
+       altitud_m: 105, utm30n: [737127, 4408770], altura_viento_m: 2,   # verificar en ficha técnica
+       nota: "~3 km al sur del casco, en regadío"}
+    - {id: segorbe,    nombre: Segorbe,   codigo: null, rol: barlovento}
+    - {id: onda,       nombre: Onda,      codigo: null, rol: intermedia}
+    - {id: nules,      nombre: Nules,     codigo: null, rol: costa}
+    - {id: burriana,   nombre: Burriana,  codigo: null, rol: costa}
+  aemet:
+    - {id: almassora, nombre: Almassora, idema: 8500A, altitud_m: 43, nota: "con viento"}
+    - {id: sagunto,   nombre: Sagunto,   idema: 8446Y, altitud_m: 24, nota: "semiautomática; comprobar variables"}
+
+fuentes: [era5, siar, aemet_opendata]

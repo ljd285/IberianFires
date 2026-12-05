@@ -64,13 +64,13 @@ def _descomprimir_si_zip(destino: Path) -> None:
     tmp.unlink()
 
 
-def _trabajos_foehn(base: dict) -> list:
+def _trabajos_foehn(base: dict, niveles=config.NIVELES_FOEHN) -> list:
     return [
         (config.NC_FOEHN_NIVELES, "reanalysis-era5-pressure-levels", {
             **base,
             "variable": ["geopotential", "temperature", "u_component_of_wind",
                          "v_component_of_wind", "specific_humidity"],
-            "pressure_level": [str(n) for n in config.NIVELES_FOEHN],
+            "pressure_level": [str(n) for n in niveles],
         }),
         (config.NC_FOEHN_SUPERFICIE, "reanalysis-era5-single-levels", {
             **base,
@@ -82,7 +82,8 @@ def _trabajos_foehn(base: dict) -> list:
 
 
 def descargar(fecha: str, carpeta: Path, horas, area, previos: int, forzar: bool,
-              sinoptico: bool, foehn: bool):
+              sinoptico: bool, foehn: bool, ev: config.Evento | None = None):
+    ev = ev or config.cargar_evento()
     import cdsapi  # import tardío: el resto del módulo no lo necesita
 
     carpeta.mkdir(parents=True, exist_ok=True)
@@ -93,20 +94,20 @@ def descargar(fecha: str, carpeta: Path, horas, area, previos: int, forzar: bool
 
     trabajos = []
     if foehn:  # dominio propio (banda estrecha), independiente de --area
-        trabajos += _trabajos_foehn(_peticion_base(dias, horas, config.AREA_FOEHN))
+        trabajos += _trabajos_foehn(_peticion_base(dias, horas, ev.area_foehn), ev.niveles_foehn)
     if sinoptico:
         base = _peticion_base(dias, horas, area)
-        trabajos += _trabajos_sinoptico(base)
+        trabajos += _trabajos_sinoptico(base, ev.niveles)
     _ejecutar(cliente, trabajos, carpeta, forzar)
 
 
-def _trabajos_sinoptico(base: dict) -> list:
+def _trabajos_sinoptico(base: dict, niveles=config.NIVELES) -> list:
     return [
         (config.NC_NIVELES, "reanalysis-era5-pressure-levels", {
             **base,
             "variable": ["geopotential", "temperature",
                          "u_component_of_wind", "v_component_of_wind"],
-            "pressure_level": [str(n) for n in config.NIVELES],
+            "pressure_level": [str(n) for n in niveles],
         }),
         (config.NC_Z1000, "reanalysis-era5-pressure-levels", {
             **base,
@@ -148,7 +149,9 @@ def _ejecutar(cliente, trabajos, carpeta: Path, forzar: bool):
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--fecha", required=True, help="AAAA-MM-DD")
+    p.add_argument("--evento", default=config.EVENTO_DEFECTO,
+                   help="id de events/<id>.yaml (def. %(default)s)")
+    p.add_argument("--fecha", help="AAAA-MM-DD (def. poniente_dia del evento)")
     p.add_argument("--sinoptico", action="store_true",
                    help="descarga niveles 500/850 hPa y Z1000 (para aproximar la PMSL)")
     p.add_argument("--fuente", choices=("arco", "cds"), default="arco",
@@ -159,23 +162,26 @@ def main(argv=None) -> int:
     p.add_argument("--dias-previos", type=int, default=0,
                    help="días anteriores a incluir (def. 0)")
     p.add_argument("--area", type=float, nargs=4, metavar=("N", "W", "S", "E"),
-                   default=config.AREA_SINOPTICA)
+                   help="N W S E (def. el del evento)")
     p.add_argument("--dir", help="carpeta del evento (def. eventos/<fecha>)")
     p.add_argument("--forzar", action="store_true", help="redescargar aunque exista")
     a = p.parse_args(argv)
 
+    ev = config.cargar_evento(a.evento)
+    a.fecha = a.fecha or ev.poniente_dia
     date.fromisoformat(a.fecha)  # valida el formato
     if not (a.sinoptico or a.foehn):
         p.error("indica --sinoptico y/o --foehn")
     carpeta = config.carpeta_evento(a.fecha, a.dir)
-    horas = config.parse_horas(a.horas)
+    horas = config.parse_horas(a.horas, ev.horas)
+    area = a.area or ev.area_sinoptica
     if a.fuente == "arco":
         from aemet_informe import era5_arco
-        era5_arco.descargar(_dias(a.fecha, a.dias_previos), carpeta, horas, a.area,
+        era5_arco.descargar(_dias(a.fecha, a.dias_previos), carpeta, horas, area,
                             a.forzar, a.sinoptico, a.foehn)
     else:
-        descargar(a.fecha, carpeta, horas, a.area, a.dias_previos, a.forzar,
-                  a.sinoptico, a.foehn)
+        descargar(a.fecha, carpeta, horas, area, a.dias_previos, a.forzar,
+                  a.sinoptico, a.foehn, ev)
     return 0
 
 

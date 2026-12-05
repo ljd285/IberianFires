@@ -2,3 +2,7 @@ __pycache__/
 eventos/
 *.nc
 informe/salida/
+.env
+.venv/
+data/raw/
+data/processed/

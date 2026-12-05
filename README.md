@@ -19,6 +19,11 @@ Opciones útiles: `--dias-previos N` (era5_evento), `--dir` para otra carpeta, `
 `cartopy` es opcional (costas y fronteras). Las figuras salen en inglés; `--lang es` las saca en español.
 El texto de las diapositivas está en `informe/diapositivas.yml` (inglés).
 
+## Eventos
+Cada incendio se define en `events/<id>.yaml` (fechas, punto, dominios ERA5, estaciones). Los scripts aceptan
+`--evento <id>` (def. `vall_duixo_2026`) y usan su `poniente_dia` si se omite `--fecha`.
+Ver `CLAUDE.md` para convenciones y tareas pendientes.
+
 ## Contenido
 - `aemet_informe/` — descarga ERA5 (`era5_arco.py`: copia pública de Google, por defecto; `era5_evento.py --fuente cds`: Copernicus CDS), mapas sinópticos y corte vertical Föhn (θ, |V|, orografía, T2m/HR/V10).
 - `informe/diapositivas.yml` — texto y figuras de cada diapositiva (editable); `generar_pptx.py` lo convierte en PPTX.

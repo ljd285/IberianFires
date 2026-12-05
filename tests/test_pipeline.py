@@ -47,7 +47,7 @@ def test_era5_main_llama_a_descargar(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(era5_evento, "descargar", lambda *a: llamadas.append(a))
     assert era5_evento.main(["--fecha", "2026-07-25", "--sinoptico", "--foehn", "--fuente", "cds",
                              "--dias-previos", "2", "--dir", str(tmp_path)]) == 0
-    assert llamadas and llamadas[0][-2:] == (True, True)
+    assert llamadas and llamadas[0][-3:-1] == (True, True)
 
 
 def test_arco_escribe_netcdf_compatibles(tmp_path: Path):
@@ -126,3 +126,25 @@ def test_effis(tmp_path: Path):
     assert f["id"] == 1 and [o["id"] for o in otros] == [2]
     effis.figura(f, tmp_path / "p.png", 39.82, -0.23)
     assert (tmp_path / "p.png").stat().st_size > 1000
+
+
+def test_evento_yaml():
+    from aemet_informe import config
+    ev = config.cargar_evento("vall_duixo_2026")
+    assert ev.poniente_dia == "2026-07-25" and ev.hectareas == 9599
+    assert (ev.punto_lat, ev.punto_lon) == (config.PUNTO_LAT, config.PUNTO_LON)
+    n, w, s, e = ev.area_foehn
+    assert n > s and w < e and abs((n + s) / 2 - ev.punto_lat) < 1e-9
+    assert {x["idema"] for x in ev.estaciones["aemet"]} == {"8500A", "8446Y"}
+
+
+def test_evento_inexistente():
+    import pytest
+    from aemet_informe import config
+    with pytest.raises(SystemExit):
+        config.cargar_evento("no_existe")
+
+
+def test_cli_con_evento(tmp_path: Path):
+    sinteticos.sinoptico(tmp_path)
+    assert mapas_sinopticos.main(["--evento", "vall_duixo_2026", "--dir", str(tmp_path), "--horas", "12"]) == 0

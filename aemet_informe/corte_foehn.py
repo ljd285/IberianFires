@@ -108,7 +108,8 @@ def serie_superficie(sup: xr.Dataset, lat: float, lon: float) -> pd.DataFrame:
 
 
 # ------------------------------------------------------------------ figura ----
-def figura(c: dict, t, ruta: Path, lat: float, lon: float) -> None:
+def figura(c: dict, t, ruta: Path, lat: float, lon: float,
+           nombre: str = config.PUNTO_NOMBRE) -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -144,7 +145,7 @@ def figura(c: dict, t, ruta: Path, lat: float, lon: float) -> None:
     ax2.grid(True, linewidth=0.3)
 
     ts = pd.Timestamp(t)
-    fig.suptitle(config.t("corte_sup", lat=lat, ts=ts, punto=config.PUNTO_NOMBRE), fontsize=13)
+    fig.suptitle(config.t("corte_sup", lat=lat, ts=ts, punto=nombre), fontsize=13)
     ruta.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(ruta, dpi=130)
     plt.close(fig)
@@ -154,17 +155,23 @@ def figura(c: dict, t, ruta: Path, lat: float, lon: float) -> None:
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--fecha", required=True, help="AAAA-MM-DD")
+    p.add_argument("--evento", default=config.EVENTO_DEFECTO,
+                   help="id de events/<id>.yaml (def. %(default)s)")
+    p.add_argument("--fecha", help="AAAA-MM-DD (def. poniente_dia del evento)")
     p.add_argument("--horas", help="horas UTC a dibujar (def. todas)")
     p.add_argument("--dir", help="carpeta del evento (def. eventos/<fecha>)")
-    p.add_argument("--lat", type=float, default=config.PUNTO_LAT)
-    p.add_argument("--lon", type=float, default=config.PUNTO_LON)
+    p.add_argument("--lat", type=float, default=None, help="def. el del evento")
+    p.add_argument("--lon", type=float, default=None, help="def. el del evento")
     p.add_argument("--lang", choices=("en", "es"), default="en", help="idioma de las figuras")
     a = p.parse_args(argv)
     config.set_idioma(a.lang)
 
+    ev = config.cargar_evento(a.evento)
+    a.fecha = a.fecha or ev.poniente_dia
+    a.lat = ev.punto_lat if a.lat is None else a.lat
+    a.lon = ev.punto_lon if a.lon is None else a.lon
     carpeta = config.carpeta_evento(a.fecha, a.dir)
-    horas = config.parse_horas(a.horas)
+    horas = config.parse_horas(a.horas, ev.horas)
     niv, sup = cargar(carpeta)
     tiempos = [t for t in niv["time"].values if pd.Timestamp(t).hour in horas]
     if not tiempos:
@@ -176,7 +183,7 @@ def main(argv=None) -> int:
     for t in tiempos:
         ts = pd.Timestamp(t)
         ruta = carpeta / "cortes" / f"foehn_{ts:%Y%m%d_%H}Z.png"
-        figura(corte(niv, sup, t, a.lat), t, ruta, a.lat, a.lon)
+        figura(corte(niv, sup, t, a.lat), t, ruta, a.lat, a.lon, ev.punto_nombre)
         print(f"[foehn] {ruta}")
     return 0
 

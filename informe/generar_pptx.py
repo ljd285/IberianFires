@@ -8,6 +8,7 @@ Las figuras que no existan se sustituyen por un recuadro «pendiente de datos».
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 import yaml
@@ -105,10 +106,13 @@ def construir(fecha: str, salida: Path) -> None:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--fecha", required=True)
+    p.add_argument("--evento", default="vall_duixo_2026", help="id de events/<id>.yaml")
+    p.add_argument("--fecha", help="def. poniente_dia del evento")
     p.add_argument("--salida", default=str(RAIZ / "informe/salida/iberianfires.pptx"))
     a = p.parse_args()
-    construir(a.fecha, Path(a.salida))
+    sys.path.insert(0, str(RAIZ))
+    from aemet_informe import config
+    construir(a.fecha or config.cargar_evento(a.evento).poniente_dia, Path(a.salida))
     return 0
 
 

@@ -17,6 +17,11 @@ Salida en `eventos/<fecha>/`: `mapas/sinoptico_*.png`, `cortes/foehn_*.png`,
 Opciones útiles: `--dias-previos N` (era5_evento), `--dir` para otra carpeta, `--lat/--lon`.
 `cartopy` es opcional (costas y fronteras).
 
+## Eventos
+Cada incendio se define en `events/<id>.yaml` (fechas, punto, dominios ERA5, estaciones). Los scripts aceptan
+`--evento <id>` (def. `vall_duixo_2026`) y usan su `poniente_dia` si se omite `--fecha`.
+Ver `CLAUDE.md` para convenciones y tareas pendientes.
+
 ## Contenido
 - `aemet_informe/` — descarga ERA5, mapas sinópticos y corte vertical Föhn (θ, |V|, orografía, T2m/HR/V10).
 - `informe/diapositivas.yml` — texto y figuras de cada diapositiva (editable); `generar_pptx.py` lo convierte en PPTX.

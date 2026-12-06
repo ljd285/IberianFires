@@ -47,7 +47,11 @@ def _patron(pat: str, fecha: str) -> str:
 def _figuras(carpeta: Path, patrones, fecha: str) -> list[Path]:
     out = []
     for pat in patrones or []:
-        out += sorted(carpeta.glob(_patron(pat, fecha)))[:1]
+        if pat.startswith("@"):  # imagen versionada en el repo, ruta relativa a la raíz
+            ruta = RAIZ / pat[1:]
+            out += [ruta] if ruta.is_file() else []
+        else:
+            out += sorted(carpeta.glob(_patron(pat, fecha)))[:1]
     return out
 
 
@@ -70,8 +74,8 @@ def _pie(fuentes, refs) -> str:
     return "Sources: " + "; ".join(nombres) if nombres else ""
 
 
-def construir(fecha: str, salida: Path) -> None:
-    contenido = yaml.safe_load((RAIZ / "informe/diapositivas.yml").read_text(encoding="utf-8"))
+def construir(fecha: str, salida: Path, contenido_yml: Path | None = None) -> None:
+    contenido = yaml.safe_load((contenido_yml or RAIZ / "informe/diapositivas.yml").read_text(encoding="utf-8"))
     fuentes = yaml.safe_load((RAIZ / "refs/fuentes.yml").read_text(encoding="utf-8"))["fuentes"]
     refs = {f["id"]: f for f in fuentes}
     evento = RAIZ / "eventos" / fecha
@@ -80,10 +84,26 @@ def construir(fecha: str, salida: Path) -> None:
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
     vacia = prs.slide_layouts[6]
     W, H = prs.slide_width, prs.slide_height
+    pt = {"fila": 16, "lado": 18, "solo": 22, **(contenido.get("texto_pt") or {})}  # tamaños de viñeta
 
     s = prs.slides.add_slide(vacia)  # portada
-    _texto(s, Inches(0.8), Inches(2.4), W - Inches(1.6), Inches(1.5), [contenido["titulo"]], 36, AZUL, True)
-    _texto(s, Inches(0.8), Inches(4.2), W - Inches(1.6), Inches(1), [contenido["subtitulo"]], 20, GRIS)
+    foto = _figuras(evento, [contenido["portada_imagen"]], fecha) if contenido.get("portada_imagen") else []
+    if foto:  # imagen a toda la diapositiva y una banda oscura con el título
+        pic = s.shapes.add_picture(str(foto[0]), 0, 0)
+        r = max(W / pic.width, H / pic.height)  # cubrir (recorta lo que sobre)
+        pic.width, pic.height = Emu(int(pic.width * r)), Emu(int(pic.height * r))
+        pic.left, pic.top = Emu(int((W - pic.width) / 2)), Emu(int((H - pic.height) / 2))
+        banda = s.shapes.add_shape(1, 0, H - Inches(2.3), W, Inches(2.3))
+        banda.fill.solid()
+        banda.fill.fore_color.rgb = RGBColor(0x10, 0x1c, 0x2c)
+        banda.line.fill.background()
+        _texto(s, Inches(0.7), H - Inches(2.15), W - Inches(1.4), Inches(1.3), [contenido["titulo"]], 34,
+               RGBColor(0xFF, 0xFF, 0xFF), True)
+        _texto(s, Inches(0.7), H - Inches(0.95), W - Inches(1.4), Inches(0.6), [contenido["subtitulo"]], 20,
+               RGBColor(0xD9, 0xE2, 0xEC))
+    else:
+        _texto(s, Inches(0.8), Inches(2.4), W - Inches(1.6), Inches(1.5), [contenido["titulo"]], 36, AZUL, True)
+        _texto(s, Inches(0.8), Inches(4.2), W - Inches(1.6), Inches(1), [contenido["subtitulo"]], 20, GRIS)
 
     for d in contenido["diapositivas"]:
         s = prs.slides.add_slide(vacia)
@@ -91,14 +111,15 @@ def construir(fecha: str, salida: Path) -> None:
         quiere_fig = bool(d.get("figura"))
         fila = d.get("disposicion") == "fila"  # figuras en horizontal bajo el texto
         if quiere_fig and fila:
-            _texto(s, Inches(0.5), Inches(1.2), W - Inches(1), Inches(1.2), d["puntos"], 16, viñeta=True)
+            _texto(s, Inches(0.5), Inches(1.2), W - Inches(1), Inches(1.2), d["puntos"], pt["fila"], viñeta=True)
         else:
             ancho_txt = Inches(4.6) if quiere_fig else W - Inches(1)
-            _texto(s, Inches(0.5), Inches(1.4), ancho_txt, Inches(5), d["puntos"], 18 if quiere_fig else 22, viñeta=True)
+            _texto(s, Inches(0.5), Inches(1.4), ancho_txt, Inches(5), d["puntos"], pt["lado"] if quiere_fig else pt["solo"], viñeta=True)
         if quiere_fig:
             n = len(d["figura"])
             if fila:
-                x_ini, y_ini, ancho_tot, alto_tot = Inches(0.4), Inches(2.5), W - Inches(0.8), Inches(4.1)
+                y_fig = max(2.5, 1.3 + 0.38 * len(d["puntos"]) * pt["fila"] / 16)  # más viñetas -> figuras más abajo, sin pisar el texto
+                x_ini, y_ini, ancho_tot, alto_tot = Inches(0.4), Inches(y_fig), W - Inches(0.8), Inches(6.6 - y_fig)
             else:
                 x_ini, y_ini, ancho_tot, alto_tot = Inches(5.3), Inches(1.4), W - Inches(5.8), Inches(5.2)
             for k, patron in enumerate(d["figura"]):
@@ -126,8 +147,12 @@ def construir(fecha: str, salida: Path) -> None:
     s = prs.slides.add_slide(vacia)  # fuentes, de oficial a operativa
     _texto(s, Inches(0.5), Inches(0.3), W - Inches(1), Inches(1), ["Sources"], 28, AZUL, True)
     orden = list(NIVELES)
+    if contenido.get("fuentes_finales") == "usadas":
+        usadas = {i for d in contenido["diapositivas"] for i in d.get("fuentes", [])}
+        fuentes = [r for r in fuentes if r["id"] in usadas]
     lineas = [f"[{NIVELES[r['nivel']]}] {_corto(r)} — {r['titulo']}{_estado(r)}"
               for r in sorted(fuentes, key=lambda r: (orden.index(r["nivel"]), -r.get("prioridad", 0)))]
+    lineas += contenido.get("notas_finales", [])
     _texto(s, Inches(0.5), Inches(1.3), W - Inches(1), Inches(5.8), lineas, 11)
 
     salida.parent.mkdir(parents=True, exist_ok=True)
@@ -140,10 +165,12 @@ def main() -> int:
     p.add_argument("--evento", default="vall_duixo_2026", help="id de events/<id>.yaml")
     p.add_argument("--fecha", help="def. poniente_dia del evento")
     p.add_argument("--salida", default=str(RAIZ / "informe/salida/iberianfires.pptx"))
+    p.add_argument("--contenido", help="YAML de diapositivas (def. informe/diapositivas.yml)")
     a = p.parse_args()
     sys.path.insert(0, str(RAIZ))
     from aemet_informe import config
-    construir(a.fecha or config.cargar_evento(a.evento).poniente_dia, Path(a.salida))
+    construir(a.fecha or config.cargar_evento(a.evento).poniente_dia, Path(a.salida),
+              Path(a.contenido) if a.contenido else None)
     return 0
 
 

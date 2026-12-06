@@ -39,12 +39,15 @@ jobs:
       - run: python -m aemet_informe.corte_foehn --fecha ${{ inputs.fecha }}
       - run: python -m aemet_informe.serie_evento --fecha ${{ inputs.fecha }}
       - run: python -m aemet_informe.effis --fecha ${{ inputs.fecha }}
+      - run: python -m aemet_informe.figuras_basicas --fecha ${{ inputs.fecha }}
       - run: python informe/generar_pptx.py --fecha ${{ inputs.fecha }}
+      - run: python informe/generar_pptx.py --fecha ${{ inputs.fecha }} --contenido informe/diapositivas_basico.yml --salida informe/salida/iberianfires_basico.pptx
       - uses: actions/upload-artifact@v4
         with:
           name: evento-${{ inputs.fecha }}
           path: |
             informe/salida/iberianfires.pptx
+            informe/salida/iberianfires_basico.pptx
             eventos/${{ inputs.fecha }}/**/*.png
             eventos/${{ inputs.fecha }}/*.csv
             eventos/${{ inputs.fecha }}/*.png

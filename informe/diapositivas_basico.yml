@@ -1,0 +1,69 @@
+# Presentación básica (inglés): parte de la foto del incendio y usa solo gráficas fáciles de explicar.
+# Generar: python -m aemet_informe.figuras_basicas --fecha 2026-07-25
+#          python informe/generar_pptx.py --fecha 2026-07-25 --contenido informe/diapositivas_basico.yml \
+#                 --salida informe/salida/iberianfires_basico.pptx
+# figura "@ruta" = imagen versionada en el repo; el resto son patrones dentro de eventos/<fecha>/.
+titulo: "Wildfire and west wind: Vall d'Uixó–Nules, 25 July 2026"
+subtitulo: A simple look at the weather behind the fire
+portada_imagen: "@informe/img/incendio.jpg"
+fuentes_finales: usadas
+texto_pt: {fila: 22, lado: 20, solo: 28}   # letra grande: presentación básica
+notas_finales:
+  - ""
+  - "Photo of the fire: author's own (add date, time and place)."
+diapositivas:
+  - titulo: What the photo shows
+    puntos:
+      - A dark column of smoke rises from the fire
+      - "On top, a white cloud: a pyrocumulus, made by the fire's own heat"
+      - The heat lifts the air so high that its water vapour condenses, like in a thunderstorm cloud
+      - The smoke then spreads sideways at height
+    figura: ["@informe/img/incendio.jpg"]
+    fuentes: []
+    notas: "Add photo credit, date, time and place before presenting."
+  - titulo: The fire in numbers
+    puntos:
+      - "Started at 09:09 local time on 25 July 2026"
+      - "About 9,200 hectares burned (around 92 km²)"
+      - "Vall d'Uixó (star) is just south of the burned area"
+    disposicion: fila
+    figura: [effis_perimetro.png, effis_regional.png]
+    fuentes: [effis]
+    notas: "EFFIS shows 9,222 ha at its last update on 26 July. The final regional figure used elsewhere in the project is 9,599 ha."
+  - titulo: Three ingredients for a fast fire
+    puntos:
+      - "HOT: the heat dries out grass, shrubs and trees"
+      - "DRY: with low air humidity, vegetation catches fire easily and burns fiercely"
+      - "WINDY: the wind pushes the flames and carries embers far ahead"
+    fuentes: []
+  - titulo: What happened on 25 July
+    puntos:
+      - "Hotter: 34 °C at 14:00, about 4 °C more than the two days before"
+      - "Much drier: relative humidity fell from about 75% to 18%"
+      - "Windier: 18 km/h at 10 m, against 12–13 km/h before"
+    disposicion: fila
+    figura: ["basico/mediodia.png"]
+    fuentes: [era5]
+    notas: "ERA5 reanalysis at the grid point nearest to Vall d'Uixó (about 25 km). It shows the pattern, not exact station values."
+  - titulo: Where did the wind come from?
+    puntos:
+      - "The air came from the west, across Spain"
+      - "In Valencia, the west wind is called poniente"
+      - "The pressure difference between the Atlantic and the coast grew from about 6 to 11 hPa (23 to 25 July): a bigger difference means stronger wind"
+    figura: ["basico/viento_oeste.png"]
+    fuentes: [era5]
+  - titulo: Why a west wind makes the coast hotter and drier
+    puntos:
+      - "The Föhn effect: the same air, before and after crossing the mountains"
+      - "Sinking air warms faster than rising air cooled, and it has lost its moisture"
+    disposicion: fila
+    figura: ["basico/foehn_esquema.png"]
+    fuentes: [millan1998]
+    notas: "Millán et al. (1998) describe this mechanism for the Valencian coast."
+  - titulo: Take-away
+    puntos:
+      - "On 25 July it was hotter, drier and windier than on the days before"
+      - "The west wind (poniente) crossing the mountains points to the cause"
+      - "In these conditions a fire can grow fast and build tall smoke columns, like the one in the photo"
+      - "Next step: compare with weather-station data"
+    fuentes: []

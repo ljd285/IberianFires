@@ -39,3 +39,12 @@ Ver `CLAUDE.md` para convenciones y tareas pendientes.
 ## Datos
 ERA5 (Copernicus/ECMWF). Por defecto se leen de ARCO-ERA5 (`gs://gcp-public-data-arco-era5`), la misma reanálisis
 publicada por Google; al citar, indicar la fuente de descarga.
+
+## Presentación básica (inglés)
+Versión corta que parte de la foto del incendio (`informe/img/incendio.jpg`) y usa solo gráficas sencillas
+(barras de T, HR y viento a las 12 UTC; flechas de viento a 850 hPa; esquema del Föhn):
+```
+python -m aemet_informe.figuras_basicas --fecha 2026-07-25
+python informe/generar_pptx.py --fecha 2026-07-25 --contenido informe/diapositivas_basico.yml --salida informe/salida/iberianfires_basico.pptx
+```
+El texto está en `informe/diapositivas_basico.yml`. Antes de presentarla, añadir autor, fecha, hora y lugar de la foto.

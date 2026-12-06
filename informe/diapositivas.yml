@@ -71,7 +71,8 @@ diapositivas:
       - "Burned area: about 9,200 ha (EFFIS, last update 26 July)"
       - "The reference point, Vall d'Uixó, is just south of the perimeter"
       - "Land cover inside: mostly sclerophyllous (36%) and conifer (29%)"
-    figura: [effis_perimetro.png]
+    disposicion: fila
+    figura: [effis_perimetro.png, effis_regional.png]
     fuentes: [effis]
     notas: "Numbers come from effis_resumen.json (run aemet_informe.effis). The perimeter can change with later EFFIS updates."
   - titulo: "Three days before: 23, 24 and 25 July (12 UTC)"

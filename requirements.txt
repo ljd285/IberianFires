@@ -9,5 +9,4 @@ gcsfs
 python-pptx
 pyyaml
 requests
-# opcional: costas y fronteras en los mapas
-# cartopy
+cartopy  # costas y fronteras en los mapas (descarga Natural Earth la primera vez)

@@ -99,7 +99,8 @@ def _costa(ax, bbox, margen: float = 0.3) -> None:
         warnings.warn(f"Mapa EFFIS sin línea de costa ({type(ex).__name__}: {ex})")
 
 
-def figura(f: dict, ruta: Path, lat: float, lon: float) -> None:
+def figura(f: dict, ruta: Path, lat: float, lon: float, margen: float = 0.12) -> None:
+    """Perímetro sobre cuadrícula lon/lat; `margen` (grados) controla el zoom y cuánta costa entra."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -111,11 +112,11 @@ def figura(f: dict, ruta: Path, lat: float, lon: float) -> None:
     for a in _anillos(f["shape"]):
         ax.add_patch(Polygon(a, closed=True, facecolor="#d95f02", edgecolor="#7f2704",
                              alpha=0.6, linewidth=1))
-    _costa(ax, f["bbox"])
+    _costa(ax, f["bbox"], margen + 0.3)
     ax.plot(lon, lat, marker="*", color="k", markersize=14, linestyle="", zorder=5,
             label=config.t("effis_punto", punto=config.PUNTO_NOMBRE))
     w, s, e, n = f["bbox"]
-    m = 0.12   # margen suficiente para que entre la costa, a ~0,05° del perímetro
+    m = margen
     ax.set_xlim(w - m, e + m)
     ax.set_ylim(s - m, n + m)
     ax.set_aspect(1 / np.cos(np.radians(lat)))   # lon/lat con escala local aproximada
@@ -147,7 +148,8 @@ def main(argv=None) -> int:
     (carpeta / "effis_incendio.geojson").write_text(json.dumps(geojson(f)))
     res = {**resumen(f), "otros_incendios_dia": len(otros)}
     (carpeta / "effis_resumen.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
-    figura(f, carpeta / "effis_perimetro.png", a.lat, a.lon)
+    figura(f, carpeta / "effis_perimetro.png", a.lat, a.lon)                  # zoom al incendio
+    figura(f, carpeta / "effis_regional.png", a.lat, a.lon, margen=0.9)       # más costa de contexto
     print(f"[effis] {res['commune']} id={res['id']} {res['area_ha']} ha inicio {res['firedate']}")
     return 0
 

@@ -98,7 +98,8 @@ def construir(fecha: str, salida: Path) -> None:
         if quiere_fig:
             n = len(d["figura"])
             if fila:
-                x_ini, y_ini, ancho_tot, alto_tot = Inches(0.4), Inches(2.5), W - Inches(0.8), Inches(4.1)
+                y_fig = max(2.5, 1.3 + 0.38 * len(d["puntos"]))  # más viñetas -> figuras más abajo, sin pisar el texto
+                x_ini, y_ini, ancho_tot, alto_tot = Inches(0.4), Inches(y_fig), W - Inches(0.8), Inches(6.6 - y_fig)
             else:
                 x_ini, y_ini, ancho_tot, alto_tot = Inches(5.3), Inches(1.4), W - Inches(5.8), Inches(5.2)
             for k, patron in enumerate(d["figura"]):

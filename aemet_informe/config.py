@@ -137,7 +137,7 @@ TEXTOS = {
         "viento": "Wind (kt)", "dif": "MSLP Atlantic − point (hPa)",
         "serie_sup": "ERA5 · {punto} · evolution until {fecha}",
         "effis_t": "EFFIS · {commune} fire · start {inicio:%Y-%m-%d %H:%M} local · {area:,.0f} ha",
-        "effis_otros": "Other fires that day",
+        "effis_otros": "Other fires that day", "effis_costa": "Coastline",
         "effis_punto": "{punto} (reference point)",
     },
     "es": {
@@ -152,7 +152,7 @@ TEXTOS = {
         "viento": "Viento (kt)", "dif": "PMSL Atlántico − punto (hPa)",
         "serie_sup": "ERA5 · {punto} · evolución hasta {fecha}",
         "effis_t": "EFFIS · incendio de {commune} · inicio {inicio:%Y-%m-%d %H:%M} local · {area:,.0f} ha",
-        "effis_otros": "Otros incendios ese día",
+        "effis_otros": "Otros incendios ese día", "effis_costa": "Línea de costa",
         "effis_punto": "{punto} (punto de referencia)",
     },
 }

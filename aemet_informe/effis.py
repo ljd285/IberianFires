@@ -77,6 +77,28 @@ def _anillos(shape: dict):
             yield anillo
 
 
+def _costa(ax, bbox, margen: float = 0.3) -> None:
+    """Línea de costa (Natural Earth 10 m, vía cartopy) para dar referencia al perímetro."""
+    try:
+        import cartopy.io.shapereader as shp
+        from matplotlib.collections import LineCollection
+
+        w, s, e, n = bbox
+        lineas = []
+        for g in shp.Reader(shp.natural_earth(resolution="10m", category="physical",
+                                              name="coastline")).geometries():
+            if g.bounds[2] < w - margen or g.bounds[0] > e + margen \
+                    or g.bounds[3] < s - margen or g.bounds[1] > n + margen:
+                continue
+            for parte in getattr(g, "geoms", [g]):
+                lineas.append(list(parte.coords))
+        ax.add_collection(LineCollection(lineas, colors="#5b3a14", linewidths=1.2, zorder=3,
+                                     label=config.t("effis_costa")))
+    except Exception as ex:  # sin cartopy o sin red para bajar Natural Earth
+        import warnings
+        warnings.warn(f"Mapa EFFIS sin línea de costa ({type(ex).__name__}: {ex})")
+
+
 def figura(f: dict, ruta: Path, lat: float, lon: float) -> None:
     import matplotlib
     matplotlib.use("Agg")
@@ -89,10 +111,11 @@ def figura(f: dict, ruta: Path, lat: float, lon: float) -> None:
     for a in _anillos(f["shape"]):
         ax.add_patch(Polygon(a, closed=True, facecolor="#d95f02", edgecolor="#7f2704",
                              alpha=0.6, linewidth=1))
+    _costa(ax, f["bbox"])
     ax.plot(lon, lat, marker="*", color="k", markersize=14, linestyle="", zorder=5,
             label=config.t("effis_punto", punto=config.PUNTO_NOMBRE))
     w, s, e, n = f["bbox"]
-    m = 0.04
+    m = 0.12   # margen suficiente para que entre la costa, a ~0,05° del perímetro
     ax.set_xlim(w - m, e + m)
     ax.set_ylim(s - m, n + m)
     ax.set_aspect(1 / np.cos(np.radians(lat)))   # lon/lat con escala local aproximada

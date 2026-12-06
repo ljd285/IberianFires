@@ -148,3 +148,24 @@ def test_evento_inexistente():
 def test_cli_con_evento(tmp_path: Path):
     sinteticos.sinoptico(tmp_path)
     assert mapas_sinopticos.main(["--evento", "vall_duixo_2026", "--dir", str(tmp_path), "--horas", "12"]) == 0
+
+
+def test_presentacion_basica(tmp_path: Path):
+    """Figuras sencillas + deck básico con datos sintéticos (sin red ni CDS)."""
+    from aemet_informe import figuras_basicas
+
+    sinteticos.sinoptico(tmp_path)
+    sinteticos.foehn(tmp_path)
+    assert mapas_sinopticos.main(["--fecha", "2026-07-25", "--dir", str(tmp_path), "--horas", "12"]) == 0
+    assert corte_foehn.main(["--fecha", "2026-07-25", "--dir", str(tmp_path), "--horas", "12"]) == 0
+    assert figuras_basicas.main(["--fecha", "2026-07-25", "--dir", str(tmp_path)]) == 0
+    for n in ("mediodia", "viento_oeste", "foehn_esquema"):
+        assert (tmp_path / "basico" / f"{n}.png").stat().st_size > 1000
+
+    import yaml
+
+    raiz = Path(__file__).resolve().parents[1]
+    diap = yaml.safe_load((raiz / "informe/diapositivas_basico.yml").read_text(encoding="utf-8"))
+    ids = {f["id"] for f in yaml.safe_load((raiz / "refs/fuentes.yml").read_text(encoding="utf-8"))["fuentes"]}
+    assert {i for d in diap["diapositivas"] for i in d.get("fuentes", [])} <= ids
+    assert (raiz / diap["portada_imagen"].lstrip("@")).is_file()

@@ -141,17 +141,25 @@ def serie_punto(ds: xr.Dataset, lat: float, lon: float, lon_atl: float) -> pd.Da
 # ----------------------------------------------------------------- mapas ----
 def _ejes(fig, n, extent):
     """Devuelve (ax, transform_kwargs, es_cartopy)."""
+    previos = len(fig.axes)
     try:
         import cartopy.crs as ccrs
         import cartopy.feature as cfeature
         ax = fig.add_subplot(1, 2, n, projection=ccrs.PlateCarree())
         ax.set_extent(extent, crs=ccrs.PlateCarree())
-        ax.coastlines(resolution="50m", linewidth=0.7)
-        ax.add_feature(cfeature.BORDERS, linewidth=0.4, linestyle=":")
+        # color propio (marrón) para que costas y fronteras no se confundan con las isobaras negras
+        ax.coastlines(resolution="50m", linewidth=1.0, color="#5b3a14", zorder=8)
+        ax.add_feature(cfeature.NaturalEarthFeature("cultural", "admin_0_boundary_lines_land", "50m"),
+                       edgecolor="#5b3a14", facecolor="none", linewidth=1.0, zorder=8)
         gl = ax.gridlines(draw_labels=True, linewidth=0.3, color="gray", alpha=0.6)
         gl.top_labels = gl.right_labels = False
         return ax, {"transform": ccrs.PlateCarree()}
-    except ImportError:
+    except Exception as e:  # sin cartopy, o sin red para bajar Natural Earth: mapa sin costas
+        import warnings
+        warnings.warn(f"Mapa sin costas ni fronteras ({type(e).__name__}: {e}). "
+                      "Instala cartopy y comprueba que puede descargar Natural Earth.")
+        for a in fig.axes[previos:]:  # descarta unos ejes cartopy a medio configurar
+            a.remove()
         ax = fig.add_subplot(1, 2, n)
         ax.set_xlim(extent[0], extent[1])
         ax.set_ylim(extent[2], extent[3])
